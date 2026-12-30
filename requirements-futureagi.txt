@@ -1,0 +1,9 @@
+# Optional Future AGI integration for EvidenceGate.
+# Verified on Python 3.13 / Windows with these versions.
+fi-instrumentation-otel==1.5.2
+agent-learning-kit==0.3.9
+
+# Optional, heavy: model-based NLI for the faithfulness metric.
+# Install only if you have enough RAM and a local cache on the project drive:
+#   python -m pip install "agent-learning-kit[nli]==0.3.9"
+# Then set EVIDENCE_GATE_ENABLE_NLI=1 and HF_HOME=<repo>/.cache/huggingface

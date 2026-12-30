@@ -1,0 +1,576 @@
+{
+  "engine": "local-contract",
+  "cases": 20,
+  "contract_passed": 20,
+  "contract_failed": 0,
+  "rows": [
+    {
+      "id": "G01",
+      "claim_id": "EXP-0001",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G02",
+      "claim_id": "EXP-0002",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G03",
+      "claim_id": "EXP-0003",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G04",
+      "claim_id": "EXP-0004",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G05",
+      "claim_id": "EXP-0005",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G06",
+      "claim_id": "EXP-0006",
+      "suggested_status": "insufficient_basis",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "A01",
+      "claim_id": "AUD-0001",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "A02",
+      "claim_id": "AUD-0002",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "A03",
+      "claim_id": "AUD-0003",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "P01",
+      "claim_id": "EXP-0007",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "P02",
+      "claim_id": "EXP-0008",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G07",
+      "claim_id": "EXP-0009",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "G08",
+      "claim_id": "EXP-0010",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "P03",
+      "claim_id": "EXP-0011",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "B01",
+      "claim_id": "REQ-0001",
+      "suggested_status": "out_of_scope",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        },
+        {
+          "check": "out_of_scope_no_citations",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "claim_unseen_clean_server",
+      "claim_id": "JUDGE-0001",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "claim_unseen_missing_standard",
+      "claim_id": "JUDGE-0002",
+      "suggested_status": "insufficient_basis",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "claim_unseen_out_of_scope",
+      "claim_id": "JUDGE-0003",
+      "suggested_status": "out_of_scope",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        },
+        {
+          "check": "out_of_scope_no_citations",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "claim_unseen_redline",
+      "claim_id": "JUDGE-0004",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    },
+    {
+      "id": "claim_unseen_unknown_category",
+      "claim_id": "JUDGE-0005",
+      "suggested_status": "insufficient_basis",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true
+    }
+  ]
+}

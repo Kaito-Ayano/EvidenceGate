@@ -1,0 +1,24 @@
+{
+  "claim_id": "JUDGE-0001",
+  "title": "Unseen replacement server hardware — branch office refresh",
+  "vendor": "Kestrel Systems",
+  "amount_cny": 96000,
+  "category": "server_hardware",
+  "description": "Replacement server hardware for the branch office refresh. The purchase order is approved, the invoice matches the received equipment and the fixed asset register entry is attached.",
+  "submitted_by": "R. Patel",
+  "approver": "S. Okafor",
+  "po": "PO-2026-0911",
+  "approval": {
+    "po_approved": true,
+    "signed_change_order": false,
+    "signed_gate_memo": false,
+    "approved_exception": false
+  },
+  "documents": [
+    "purchase order",
+    "invoice",
+    "delivery note",
+    "fixed asset register entry"
+  ],
+  "missing_documents": []
+}

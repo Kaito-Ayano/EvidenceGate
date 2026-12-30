@@ -1,0 +1,28 @@
+# EvidenceGate local Python environment
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Node / Omega
+omega_agent/node_modules/
+omega_agent/.omega/
+omega_agent/.runs/
+node_modules/
+npm-debug.log*
+
+# Local secrets and model caches
+.env
+.env.*
+!.env.example
+.cache/
+*.log
+
+# OS / editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

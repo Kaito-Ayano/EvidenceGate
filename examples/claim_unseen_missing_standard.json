@@ -1,0 +1,23 @@
+{
+  "claim_id": "JUDGE-0002",
+  "title": "Unseen customer rebate accrual — regional distributor",
+  "vendor": "Lumen Distribution",
+  "amount_cny": 132000,
+  "category": "sales_rebate",
+  "description": "Year-end sales rebate accrual for a regional distributor. The signed distributor agreement includes a volume rebate schedule; the calculation workbook is attached but no controlled IFRS 15 standard card is available in this library build.",
+  "submitted_by": "T. Alvarez",
+  "approver": "J. Wong",
+  "po": "PO-2026-0770",
+  "approval": {
+    "po_approved": true,
+    "signed_change_order": false,
+    "signed_gate_memo": false,
+    "approved_exception": false
+  },
+  "documents": [
+    "distributor agreement",
+    "rebate calculation workbook",
+    "invoice"
+  ],
+  "missing_documents": []
+}

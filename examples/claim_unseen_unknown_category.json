@@ -1,0 +1,22 @@
+{
+  "claim_id": "JUDGE-0005",
+  "title": "Unseen digital-asset custody fee accrual",
+  "vendor": "Meridian Custody",
+  "amount_cny": 41000,
+  "category": "digital_asset_custody",
+  "description": "Monthly custody fee accrual for a digital-asset custody arrangement. The contract and invoice are attached. No controlled plan exists for this category in the current library build.",
+  "submitted_by": "E. Rossi",
+  "approver": "K. Mensah",
+  "po": "PO-2026-0902",
+  "approval": {
+    "po_approved": true,
+    "signed_change_order": false,
+    "signed_gate_memo": false,
+    "approved_exception": false
+  },
+  "documents": [
+    "custody agreement",
+    "invoice"
+  ],
+  "missing_documents": []
+}

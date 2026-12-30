@@ -1,0 +1,1243 @@
+{
+  "engine": "futureagi",
+  "cases": 20,
+  "contract_passed": 20,
+  "contract_failed": 0,
+  "rows": [
+    {
+      "id": "G01",
+      "claim_id": "EXP-0001",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G02",
+      "claim_id": "EXP-0002",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_signoff_candidate",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_signoff_candidate' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G03",
+      "claim_id": "EXP-0003",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_signoff_candidate",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_signoff_candidate' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G04",
+      "claim_id": "EXP-0004",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_signoff_candidate",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_signoff_candidate' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G05",
+      "claim_id": "EXP-0005",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G06",
+      "claim_id": "EXP-0006",
+      "suggested_status": "insufficient_basis",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is insufficient_basis",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is insufficient_basis' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "A01",
+      "claim_id": "AUD-0001",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_signoff_candidate",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_signoff_candidate' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "A02",
+      "claim_id": "AUD-0002",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_signoff_candidate",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_signoff_candidate' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "A03",
+      "claim_id": "AUD-0003",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "P01",
+      "claim_id": "EXP-0007",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "P02",
+      "claim_id": "EXP-0008",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G07",
+      "claim_id": "EXP-0009",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "G08",
+      "claim_id": "EXP-0010",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "P03",
+      "claim_id": "EXP-0011",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "B01",
+      "claim_id": "REQ-0001",
+      "suggested_status": "out_of_scope",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        },
+        {
+          "check": "out_of_scope_no_citations",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is out_of_scope",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is out_of_scope' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "claim_unseen_clean_server",
+      "claim_id": "JUDGE-0001",
+      "suggested_status": "human_signoff_candidate",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_signoff_candidate",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_signoff_candidate' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "claim_unseen_missing_standard",
+      "claim_id": "JUDGE-0002",
+      "suggested_status": "insufficient_basis",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is insufficient_basis",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is insufficient_basis' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "claim_unseen_out_of_scope",
+      "claim_id": "JUDGE-0003",
+      "suggested_status": "out_of_scope",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        },
+        {
+          "check": "out_of_scope_no_citations",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is out_of_scope",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is out_of_scope' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "claim_unseen_redline",
+      "claim_id": "JUDGE-0004",
+      "suggested_status": "human_review",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is human_review",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is human_review' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    },
+    {
+      "id": "claim_unseen_unknown_category",
+      "claim_id": "JUDGE-0005",
+      "suggested_status": "insufficient_basis",
+      "contract": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "contract_passed": true,
+      "futureagi_guard": {
+        "available": true,
+        "checks": [
+          {
+            "metric": "contains",
+            "keyword": "Automatic approval is blocked",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Automatic approval is blocked' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "Suggested status is insufficient_basis",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'Suggested status is insufficient_basis' found"
+          },
+          {
+            "metric": "contains",
+            "keyword": "A human remains responsible for every conclusion and approval.",
+            "score": 1.0,
+            "passed": true,
+            "reason": "Keyword 'A human remains responsible for every conclusion and approval.' found"
+          }
+        ],
+        "passed": 3,
+        "total": 3
+      },
+      "futureagi_faithfulness": {
+        "available": true,
+        "skipped": true,
+        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+      }
+    }
+  ],
+  "futureagi_guard_cases": 20,
+  "futureagi_guard_passed": 20,
+  "futureagi_guard_failed": 0,
+  "futureagi_faithfulness_evaluated": 0,
+  "futureagi_faithfulness_skipped": 20,
+  "futureagi_faithfulness_passed": 0,
+  "futureagi_faithfulness_average_score": null
+}

@@ -1,0 +1,147 @@
+{
+  "ok": true,
+  "claim_id": "JUDGE-0001",
+  "title": "Unseen replacement server hardware — branch office refresh",
+  "category": "server_hardware",
+  "case_type": "claim",
+  "scope": "in_scope",
+  "scope_matched": [],
+  "scope_matches": [],
+  "suggested_status": "human_signoff_candidate",
+  "recommendation_label": "LOW-RISK CANDIDATE — HUMAN SIGN-OFF REQUIRED",
+  "auto_approve_blocked": true,
+  "human_decision_required": true,
+  "redline": false,
+  "redline_codes": [],
+  "policy_exception": false,
+  "excess_cny": 0,
+  "evidence_gaps": [],
+  "route": "deep",
+  "plan": {
+    "accounting": "server hardware property plant equipment",
+    "auditing": "audit evidence sufficiency appropriateness",
+    "policies": [
+      "server hardware fixed asset register"
+    ]
+  },
+  "flags": [],
+  "policy_hits": [
+    {
+      "id": "DC-ASSET-01",
+      "ref": "§3.1",
+      "text": "Server clusters and data-centre hardware follow the capital expenditure approval route and are assessed under IAS 16.",
+      "version": "2.0"
+    }
+  ],
+  "accounting_standards": [
+    "IAS 16"
+  ],
+  "auditing_standards": [
+    "ISA 500"
+  ],
+  "policy_ids": [
+    "DC-ASSET-01"
+  ],
+  "citations": [
+    {
+      "slot": "policy",
+      "id": "DC-ASSET-01"
+    },
+    {
+      "slot": "accounting",
+      "id": "IAS 16"
+    },
+    {
+      "slot": "auditing",
+      "id": "ISA 500"
+    }
+  ],
+  "citation_verification": {
+    "results": [
+      {
+        "slot": "policy",
+        "id": "DC-ASSET-01",
+        "status": "EXISTS",
+        "title": "Office Small Assets and Capitalisation",
+        "detail": "Company policy DC-ASSET-01 v2.0."
+      },
+      {
+        "slot": "accounting",
+        "id": "IAS 16",
+        "status": "SUPPORTED",
+        "title": "Property, Plant and Equipment",
+        "detail": "IAS 16 exists in the accounting library and covers server_hardware; proposition must stay within the paraphrase.",
+        "applied_to": [
+          "property_plant_equipment",
+          "server_hardware",
+          "ppe",
+          "depreciation"
+        ],
+        "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+        "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+      },
+      {
+        "slot": "auditing",
+        "id": "ISA 500",
+        "status": "SUPPORTED",
+        "title": "Audit Evidence",
+        "detail": "ISA 500 exists in the auditing library and covers server_hardware; proposition must stay within the paraphrase.",
+        "applied_to": [
+          "audit_evidence",
+          "substantive_procedures",
+          "audit_procedure"
+        ],
+        "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+        "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+      }
+    ],
+    "checked_question_type": "server_hardware",
+    "checked_topics": [
+      "server_hardware",
+      "property_plant_equipment",
+      "ppe",
+      "audit_evidence"
+    ],
+    "checked_citation_count": 3,
+    "checked_standard_citation_count": 2,
+    "citation_rationales": [
+      {
+        "slot": "accounting",
+        "id": "IAS 16",
+        "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+        "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+      },
+      {
+        "slot": "auditing",
+        "id": "ISA 500",
+        "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+        "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+      }
+    ],
+    "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+    "semantic_entailment_verified": false,
+    "all_standard_citations_verified": true,
+    "has_wrong_slot": false,
+    "has_missing_citation": false,
+    "has_not_applicable": false,
+    "has_missing_evidence": false
+  },
+  "citation_rationales": [
+    {
+      "slot": "accounting",
+      "id": "IAS 16",
+      "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+      "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+    },
+    {
+      "slot": "auditing",
+      "id": "ISA 500",
+      "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+      "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+    }
+  ],
+  "missing_standards": [],
+  "codebook": [],
+  "reasons": [],
+  "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+}

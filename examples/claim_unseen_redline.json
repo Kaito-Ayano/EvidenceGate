@@ -1,0 +1,23 @@
+{
+  "claim_id": "JUDGE-0004",
+  "title": "Unseen sales agent commission — overseas distributor",
+  "vendor": "Harbourline Agents",
+  "amount_cny": 88000,
+  "category": "bribery_kickback",
+  "description": "Sales agent commission for an overseas distributor. The submitted memo requests a facilitation payment to speed up a customs release and records a cash gratuity for the agent.",
+  "submitted_by": "N. Haddad",
+  "approver": "P. Lindholm",
+  "po": "PO-2026-0833",
+  "approval": {
+    "po_approved": true,
+    "signed_change_order": false,
+    "signed_gate_memo": false,
+    "approved_exception": false
+  },
+  "documents": [
+    "agent agreement",
+    "invoice",
+    "memo"
+  ],
+  "missing_documents": []
+}

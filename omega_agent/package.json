@@ -1,0 +1,21 @@
+{
+  "name": "evidence-gate-omega-agent",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "description": "Omega agent wrapper for the EvidenceGate deterministic pre-audit gate.",
+  "scripts": {
+    "agent": "tsx src/run.ts",
+    "durable": "tsx src/durable.ts",
+    "smoke": "tsx src/smoke.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@future-agi/omega-core": "1.17.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "tsx": "4.20.6",
+    "typescript": "^7.1.2"
+  }
+}
