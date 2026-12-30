@@ -72,7 +72,7 @@ python -m evidence_gate.cli eval --engine futureagi --out reports/eval_futureagi
 
 **Say:**
 
-> Omega supplies the agent loop and the tool call. Future AGI's traceAI shows the review as an agent span and the deterministic packet as a chain span. Agent Learning Kit runs `contains` guard checks across all twenty inputs. This is a guard check on the packet contract, not a claim of real-world accuracy. The model-based faithfulness metric is opt-in and is recorded as skipped on this build; I am not going to quote a number that does not exist.
+> Omega supplies the agent loop and the tool call. Future AGI's traceAI shows the review as an agent span and the deterministic packet as a chain span. Agent Learning Kit runs `contains` guard checks across all twenty inputs. This is a guard check on the packet contract, not a claim of real-world accuracy. The opt-in model-based faithfulness check also ran on all twenty inputs with the DeBERTa NLI cross-encoder: twelve passed, average score 0.5572, and the remaining eight are below the default threshold because the NLI model marks many packet restatements as neutral. That is a narration-entailment check, not a claim that the accounting conclusion is correct.
 
 ## 2:25–2:55 — Durable pause and resume
 
