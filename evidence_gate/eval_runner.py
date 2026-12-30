@@ -100,6 +100,24 @@ def _futureagi_guard(packet: dict[str, Any], brief: str) -> dict[str, Any]:
     }
 
 
+def _stabilise_windows_platform_for_nli() -> None:
+    """Avoid Windows WMI lookups during torch import in locked-down hosts.
+
+    torch calls platform.machine()/system() while loading DLLs. On some
+    Windows hosts those helpers route through a slow or blocked WMI query.
+    The values below are the same ones the host reports, without the WMI hop.
+    """
+    if os.name != "nt":
+        return
+    import platform
+
+    platform.machine = lambda: os.environ.get("PROCESSOR_ARCHITECTURE", "AMD64")
+    platform.system = lambda: "Windows"
+    platform.release = lambda: os.environ.get("OS", "Windows")
+    platform.version = lambda: ""
+    platform.win32_ver = lambda: ("", "", "", "")
+
+
 def _faithfulness_eval(packet: dict[str, Any]) -> dict[str, Any]:
     try:
         from fi.alk.evals import evaluate
@@ -123,6 +141,7 @@ def _faithfulness_eval(packet: dict[str, Any]) -> dict[str, Any]:
 
         # Keep Hugging Face cache on the project drive when the model is enabled.
         os.environ.setdefault("HF_HOME", str(ROOT / ".cache" / "huggingface"))
+        _stabilise_windows_platform_for_nli()
         if not (
             importlib.util.find_spec("torch") is not None
             and importlib.util.find_spec("transformers") is not None
@@ -167,6 +186,10 @@ def run_eval(
     """Run contract checks and, if requested, Future AGI faithfulness."""
     if engine not in ("auto", "local", "futureagi"):
         raise ValueError("engine must be one of: auto, local, futureagi")
+
+    # Patch before any Future AGI / transformers import so torch DLL loading
+    # does not enter a WMI lookup on restricted Windows hosts.
+    _stabilise_windows_platform_for_nli()
 
     targets: list[tuple[str, Any, Any, str | None]] = []
     if include_bundled:

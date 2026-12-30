@@ -1,0 +1,94 @@
+{
+  "model": "gateway",
+  "trace_id": "trace_c8c4255a-b09f-4edd-b74f-cbfa2fc84ee4",
+  "content": "## EvidenceGate Handover — JUDGE-0002\n\n**Status:** insufficient_basis (INSUFFICIENT BASIS — HUMAN REVIEW REQUIRED). Auto-approval is blocked; a human decision is required.\n\n**Scope:** in_scope. Red-line flag: false. Policy exception: false. Evidence gaps: none flagged. Route: deep.\n\n**Red-line and evidence flags:** No red-line codes, no policy hits, no flags, and no evidence gaps were raised.\n\n**Controlled sources:** None returned.\n- Accounting standards: none\n- Auditing standards: none\n- Policies: none\n- Citations produced: zero\n\n**Reasons:**\n- INSUFFICIENT_BASIS — The named standard (IFRS 15 revenue recognition sales rebate) is not in the controlled library. The instruction from the packet is: do not substitute another standard.\n\n**What is missing:** The claim names IFRS 15 as its controlled basis. That standard is absent from the controlled library, so no substitute reference has been produced.\n\n**Note for the reviewer:** Do not treat the \"IFRS 15\" reference in the plan as verified or retrievable evidence; it is listed as a missing standard, not a controlled source.\n\n---\n\nSynthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval.",
+  "tool_calls": [
+    {
+      "name": "review_claim",
+      "ok": true,
+      "content": {
+        "ok": true,
+        "claim_id": "JUDGE-0002",
+        "suggested_status": "insufficient_basis",
+        "brief": "Pre-audit evidence packet for JUDGE-0002: Unseen customer rebate accrual — regional distributor.\nSuggested status: insufficient_basis. Automatic approval is blocked; a human decision is required.\nScope: in_scope. Red-line flag: false. Evidence gaps: none. Policy exception: false.\nControlled sources: accounting none; auditing none; policies none.\nReasons: INSUFFICIENT_BASIS: The named standard is not in the controlled library; do not substitute another standard..\nBoundary: Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval.",
+        "packet": {
+          "ok": true,
+          "claim_id": "JUDGE-0002",
+          "title": "Unseen customer rebate accrual — regional distributor",
+          "category": "sales_rebate",
+          "case_type": "claim",
+          "scope": "in_scope",
+          "scope_matched": [],
+          "scope_matches": [],
+          "suggested_status": "insufficient_basis",
+          "recommendation_label": "INSUFFICIENT BASIS — HUMAN REVIEW REQUIRED",
+          "auto_approve_blocked": true,
+          "human_decision_required": true,
+          "redline": false,
+          "redline_codes": [],
+          "policy_exception": false,
+          "excess_cny": 0,
+          "evidence_gaps": [],
+          "route": "deep",
+          "plan": {
+            "accounting": "IFRS 15 revenue recognition sales rebate",
+            "auditing": "",
+            "policies": []
+          },
+          "flags": [],
+          "policy_hits": [],
+          "accounting_standards": [],
+          "auditing_standards": [],
+          "policy_ids": [],
+          "citations": [],
+          "citation_verification": {
+            "results": [],
+            "checked_question_type": "sales_rebate",
+            "checked_topics": [
+              "sales_rebate",
+              "revenue_recognition",
+              "customer_contract",
+              "rebate",
+              "audit_evidence",
+              "audit_documentation"
+            ],
+            "checked_citation_count": 0,
+            "checked_standard_citation_count": 0,
+            "citation_rationales": [],
+            "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+            "semantic_entailment_verified": false,
+            "all_standard_citations_verified": true,
+            "has_wrong_slot": false,
+            "has_missing_citation": false,
+            "has_not_applicable": false,
+            "has_missing_evidence": false
+          },
+          "citation_rationales": [],
+          "missing_standards": [
+            "IFRS 15"
+          ],
+          "codebook": [
+            {
+              "code": "INSUFFICIENT_BASIS",
+              "kind": "reason",
+              "label": "Insufficient controlled basis",
+              "meaning": "Packet reason code: a required controlled standard is not in the library, so no substitute is returned.",
+              "source": "packet reason code"
+            }
+          ],
+          "reasons": [
+            {
+              "code": "INSUFFICIENT_BASIS",
+              "message": "The named standard is not in the controlled library; do not substitute another standard.",
+              "missing_standards": [
+                "IFRS 15"
+              ]
+            }
+          ],
+          "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+        }
+      }
+    }
+  ],
+  "tool_gate_ok": true
+}

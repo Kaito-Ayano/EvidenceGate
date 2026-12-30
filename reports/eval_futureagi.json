@@ -61,8 +61,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.6571,
+        "passed": true,
+        "reason": "6/14 claims supported. 8 neutral"
       }
     },
     {
@@ -122,8 +123,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.6,
+        "passed": true,
+        "reason": "5/13 claims supported. 7 neutral. 1 unsupported"
       }
     },
     {
@@ -183,8 +185,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.5846,
+        "passed": true,
+        "reason": "4/13 claims supported. 9 neutral"
       }
     },
     {
@@ -244,8 +247,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4615,
+        "passed": false,
+        "reason": "2/13 claims supported. 10 neutral. 1 unsupported"
       }
     },
     {
@@ -305,8 +309,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.5857,
+        "passed": true,
+        "reason": "5/14 claims supported. 8 neutral. 1 unsupported"
       }
     },
     {
@@ -366,8 +371,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4923,
+        "passed": false,
+        "reason": "2/13 claims supported. 11 neutral"
       }
     },
     {
@@ -427,8 +433,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.5077,
+        "passed": true,
+        "reason": "3/13 claims supported. 9 neutral. 1 unsupported"
       }
     },
     {
@@ -488,8 +495,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4615,
+        "passed": false,
+        "reason": "2/13 claims supported. 10 neutral. 1 unsupported"
       }
     },
     {
@@ -549,8 +557,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.5846,
+        "passed": true,
+        "reason": "4/13 claims supported. 9 neutral"
       }
     },
     {
@@ -610,8 +619,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4714,
+        "passed": false,
+        "reason": "3/14 claims supported. 9 neutral. 2 unsupported"
       }
     },
     {
@@ -671,8 +681,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.6769,
+        "passed": true,
+        "reason": "6/13 claims supported. 7 neutral"
       }
     },
     {
@@ -732,8 +743,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.6769,
+        "passed": true,
+        "reason": "6/13 claims supported. 7 neutral"
       }
     },
     {
@@ -793,8 +805,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.7692,
+        "passed": true,
+        "reason": "8/13 claims supported. 5 neutral"
       }
     },
     {
@@ -854,8 +867,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4308,
+        "passed": false,
+        "reason": "2/13 claims supported. 9 neutral. 2 unsupported"
       }
     },
     {
@@ -919,8 +933,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4,
+        "passed": false,
+        "reason": "0/14 claims supported. 14 neutral"
       }
     },
     {
@@ -980,8 +995,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.6,
+        "passed": true,
+        "reason": "5/13 claims supported. 7 neutral. 1 unsupported"
       }
     },
     {
@@ -1041,8 +1057,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4923,
+        "passed": false,
+        "reason": "2/13 claims supported. 11 neutral"
       }
     },
     {
@@ -1106,8 +1123,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.4857,
+        "passed": false,
+        "reason": "2/14 claims supported. 12 neutral"
       }
     },
     {
@@ -1167,8 +1185,9 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.6769,
+        "passed": true,
+        "reason": "6/13 claims supported. 7 neutral"
       }
     },
     {
@@ -1228,16 +1247,17 @@
       },
       "futureagi_faithfulness": {
         "available": true,
-        "skipped": true,
-        "reason": "Model-based NLI faithfulness is opt-in. Set EVIDENCE_GATE_ENABLE_NLI=1 with a local NLI model cache and enough RAM; the deterministic Future AGI contains checks still run."
+        "score": 0.5286,
+        "passed": true,
+        "reason": "3/14 claims supported. 11 neutral"
       }
     }
   ],
   "futureagi_guard_cases": 20,
   "futureagi_guard_passed": 20,
   "futureagi_guard_failed": 0,
-  "futureagi_faithfulness_evaluated": 0,
-  "futureagi_faithfulness_skipped": 20,
-  "futureagi_faithfulness_passed": 0,
-  "futureagi_faithfulness_average_score": null
+  "futureagi_faithfulness_evaluated": 20,
+  "futureagi_faithfulness_skipped": 0,
+  "futureagi_faithfulness_passed": 12,
+  "futureagi_faithfulness_average_score": 0.5572
 }

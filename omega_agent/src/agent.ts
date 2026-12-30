@@ -6,6 +6,7 @@ import {
   type ModelProvider,
   type OmegaAgent,
 } from "@future-agi/omega-core";
+import { loadProjectEnv } from "./env.ts";
 import {
   listBundledCases,
   packetBrief,
@@ -80,6 +81,7 @@ export interface ResolvedModel {
 }
 
 export function resolveModel(): ResolvedModel {
+  loadProjectEnv();
   const requested = process.env.OMEGA_MODEL?.trim();
   if (!requested) {
     return { model: "echo", isEcho: true };

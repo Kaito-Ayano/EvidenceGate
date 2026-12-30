@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import core
+from .env import load_project_env
 from .eval_runner import run_eval, write_report
 from .futureagi_observe import trace_review
 
@@ -148,6 +149,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv: list[str] | None = None) -> int:
+    load_project_env()
     parser = build_parser()
     args = parser.parse_args(argv)
     return int(args.func(args))

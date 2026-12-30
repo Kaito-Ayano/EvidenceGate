@@ -117,12 +117,14 @@ npm run smoke
 
 `npm run smoke` is keyless: it exercises the Omega tool registry against the real Python core, reviews a bundled case and an unseen claim file, and verifies the echo provider can run through Omega. It does not pretend to be a live model review.
 
-For a live model run, set a model route your Omega install supports. Any `provider:model` route that Omega can resolve works; if your gateway uses `OMEGA_MODEL_BASE_URL` and `OMEGA_MODEL_API_KEY`, set `OMEGA_MODEL` without a vendor prefix.
+For a live model run, set a model route your Omega install supports. Any `provider:model` route that Omega can resolve works; if your gateway uses `OMEGA_MODEL_BASE_URL` and `OMEGA_MODEL_API_KEY`, set `OMEGA_MODEL` without a vendor prefix. The repository-root `.env` is loaded automatically by both the Omega wrapper and the Python CLI; existing shell environment variables take priority.
 
 ```powershell
-$env:OMEGA_MODEL = "provider:model"
-npm run agent -- --claim-file ../examples/claim_unseen_clean_server.json
+Copy-Item .env.example .env   # then fill local values; .env is gitignored
+npm run agent -- --claim-file ../examples/claim_unseen_missing_standard.json
 ```
+
+A verified live tool-calling run against a real model is recorded in [`reports/live_omega_run.json`](reports/live_omega_run.json). It calls `review_claim` over the Omega tool gate and returns `insufficient_basis` for the missing `IFRS 15` controlled basis; automatic approval stays blocked and the human decision stays required.
 
 Other inputs:
 
@@ -158,7 +160,7 @@ python -m venv .venv
 
 ### Observe: traceAI spans
 
-Set `FI_API_KEY` and `FI_SECRET_KEY` (and optionally `FI_PROJECT_NAME`) in your shell, then trace a review:
+Set `FI_API_KEY` and `FI_SECRET_KEY` (and optionally `FI_PROJECT_NAME`) in your shell or in the repository-root `.env`, then trace a review:
 
 ```powershell
 .\.venv\Scripts\python.exe -m evidence_gate.cli review --claim-id EXP-0001 --trace
@@ -183,16 +185,18 @@ This runs, for every bundled case and unseen example:
 - deterministic contract checks (`auto_approve_blocked`, `human_decision_required`, known status, boundary present, no semantic-entailment claim);
 - three Future AGI `evaluate("contains", ...)` checks per packet: the no-auto-approval line, the exact suggested status and the human-responsibility boundary sentence.
 
-The checked-in report from this build shows **20/20 contract checks and 20/20 Future AGI guard cases**. Model-based `faithfulness` is opt-in because the package's word-overlap fallback misreads the boundary sentence's negation as a contradiction. To enable it:
+The checked-in report from this build shows **20/20 contract checks and 20/20 Future AGI guard cases**. Model-based `faithfulness` is opt-in and uses the `cross-encoder/nli-deberta-v3-base` NLI model through `fi.alk.evals.evaluate("faithfulness", ...)`; the checked-in report now records **20/20 evaluated, 12/20 passed, average score 0.5572** (8 narration briefs fall below the default 0.5 threshold because the NLI model marks many packet restatements as neutral). These scores check whether the plain-English brief is entailed by packet facts; they are not a claim that the accounting conclusion is correct and are not a real-world accuracy figure.
+
+To enable it on Windows, keep the Hugging Face cache on the project drive and avoid the Xet transfer stall; the `eval_runner.py` helper also avoids a slow Windows WMI lookup during torch import:
 
 ```powershell
-.\.venv\Scripts\python.exe -m pip install "agent-learning-kit[nli]==0.3.9"
 $env:EVIDENCE_GATE_ENABLE_NLI = "1"
 $env:HF_HOME = (Join-Path (Get-Location) ".cache\huggingface")
+$env:HF_HUB_DISABLE_XET = "1"
 .\.venv\Scripts\python.exe -m evidence_gate.cli eval --engine futureagi --out reports/eval_futureagi.json
 ```
 
-Keep `HF_HOME` on the project drive so model caches do not land on the system drive. The checked-in report records faithfulness as skipped on this machine, not passed. Do not quote it as a faithfulness score.
+The heavy model weights stay under `.cache/huggingface` on the project drive and are gitignored.
 
 ## Unseen inputs and fair play
 
@@ -216,9 +220,10 @@ There is no answer key in the packet path. The core does not read `expected_stat
 | Unseen-input examples | 5, all passed through intended statuses |
 | Local contract evaluation | 20/20 passed |
 | Future AGI `contains` guard evaluation | 20/20 cases passed, 60 checks |
-| Future AGI model faithfulness | skipped (opt-in NLI; no score claimed) |
+| Future AGI model faithfulness (`cross-encoder/nli-deberta-v3-base`) | 20/20 evaluated, 12/20 passed, average score 0.5572 |
 | Omega TypeScript typecheck | passed |
 | Omega keyless smoke test | passed (tool registry, unseen input, echo runtime) |
+| Omega live model tool-calling | passed with real gateway model; report in `reports/live_omega_run.json` |
 | Omega durable paused/resume storage check | passed with keyless echo provider; live model run requires `OMEGA_MODEL` |
 
 ## Three-minute demo
