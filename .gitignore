@@ -22,6 +22,10 @@ npm-debug.log*
 .tmp/
 *.log
 
+# Local demo production workspace and raw recordings
+docs/demo_build/
+docs/口播音频/
+
 # OS / editor files
 .DS_Store
 Thumbs.db

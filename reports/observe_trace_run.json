@@ -1,0 +1,150 @@
+{
+  "ok": true,
+  "evidence_kind": "future_agi_observe_trace_self_hosted",
+  "generated_at_utc": "2026-12-30T08:54:41Z",
+  "platform": {
+    "mode": "self_hosted_official_future_agi_platform",
+    "ui_url": "http://localhost:3000",
+    "api_base_url": "http://localhost:8000",
+    "otlp_http_url": "http://localhost:4318",
+    "project_name": "evidence-gate",
+    "project_id": "12a98799-442c-47c7-8b7f-bdc9f7d93c68",
+    "org_id": "038a88c1-84ec-4e84-9383-63143fee6fa9"
+  },
+  "command": ".venv/bin/python -m evidence_gate review --claim-id EXP-0001 --trace --out reports/observe_trace_packet.json",
+  "trace": {
+    "trace_id": "326f0f44-7df4-4551-a92f-dab1f95cb5ea",
+    "name": "evidence_gate.review",
+    "status": "OK",
+    "start_time_utc": "2026-12-30T08:50:57.582030Z",
+    "start_time_local": "2026-12-30T16:50:57.582+08:00",
+    "latency_ms": 21,
+    "span_count": 2,
+    "spans": [
+      {
+        "span_id": "25b27e63b11b49fe",
+        "parent_span_id": "",
+        "name": "evidence_gate.review",
+        "observation_type": "agent",
+        "span_kind": "AGENT",
+        "status": "OK",
+        "start_time_utc": "2026-12-30T08:50:57.582030Z",
+        "end_time_utc": "2026-12-30T08:50:57.603714Z",
+        "latency_ms": 21,
+        "input": {
+          "claim_id": "EXP-0001",
+          "case_type": null,
+          "claim": null
+        },
+        "output": {
+          "claim_id": "EXP-0001",
+          "suggested_status": "human_review",
+          "auto_approve_blocked": true,
+          "human_decision_required": true
+        },
+        "resource_attributes": {
+          "eval_tags": "[]",
+          "fi": {
+            "org_id": "038a88c1-84ec-4e84-9383-63143fee6fa9",
+            "project_id": "12a98799-442c-47c7-8b7f-bdc9f7d93c68"
+          },
+          "metadata": "{}",
+          "project_name": "evidence-gate",
+          "project_type": "observe",
+          "project_version_id": "cb65a082-8337-4eca-b95b-3e5640d1d714",
+          "project_version_name": "DEFAULT_PROJECT_VERSION_NAME",
+          "semantic_convention": "fi"
+        }
+      },
+      {
+        "span_id": "5f6dcb975ab84d4a",
+        "parent_span_id": "25b27e63b11b49fe",
+        "name": "evidence_gate.deterministic_packet",
+        "observation_type": "chain",
+        "span_kind": "CHAIN",
+        "status": "OK",
+        "start_time_utc": "2026-12-30T08:50:57.582493Z",
+        "end_time_utc": "2026-12-30T08:50:57.603464Z",
+        "latency_ms": 20,
+        "input": {
+          "claim_id": "EXP-0001",
+          "case_type": null,
+          "claim": null
+        },
+        "output": {
+          "claim_id": "EXP-0001",
+          "suggested_status": "human_review",
+          "redline": true,
+          "evidence_gaps": [
+            "signed_change_order"
+          ],
+          "accounting_standards": [
+            "IAS 38"
+          ],
+          "auditing_standards": [
+            "ISA 240"
+          ],
+          "policy_ids": [
+            "DC-DOC-01",
+            "DC-RND-01"
+          ],
+          "auto_approve_blocked": true,
+          "human_decision_required": true
+        },
+        "resource_attributes": {
+          "eval_tags": "[]",
+          "fi": {
+            "org_id": "038a88c1-84ec-4e84-9383-63143fee6fa9",
+            "project_id": "12a98799-442c-47c7-8b7f-bdc9f7d93c68"
+          },
+          "metadata": "{}",
+          "project_name": "evidence-gate",
+          "project_type": "observe",
+          "project_version_id": "cb65a082-8337-4eca-b95b-3e5640d1d714",
+          "project_version_name": "DEFAULT_PROJECT_VERSION_NAME",
+          "semantic_convention": "fi"
+        }
+      }
+    ]
+  },
+  "packet_summary": {
+    "claim_id": "EXP-0001",
+    "suggested_status": "human_review",
+    "redline": true,
+    "redline_codes": [
+      "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER"
+    ],
+    "evidence_gaps": [
+      "signed_change_order"
+    ],
+    "accounting_standards": [
+      "IAS 38"
+    ],
+    "auditing_standards": [
+      "ISA 240"
+    ],
+    "policy_ids": [
+      "DC-DOC-01",
+      "DC-RND-01"
+    ],
+    "auto_approve_blocked": true,
+    "human_decision_required": true
+  },
+  "verification": {
+    "observed_in_self_hosted_ui": true,
+    "ui_project_route": "/dashboard/observe/12a98799-442c-47c7-8b7f-bdc9f7d93c68/llm-tracing?tab=traces",
+    "ui_trace_name": "evidence_gate.review",
+    "ui_trace_timestamp": "Dec 30, 2026 16:50:57 GMT+8",
+    "ui_status": "OK",
+    "span_tree": [
+      "evidence_gate.review (agent, 21ms, OK)",
+      "evidence_gate.deterministic_packet (chain, 20ms, OK)"
+    ],
+    "screenshots": [
+      "16_observe_trace_parent_1920.png",
+      "18_observe_trace_parent_2560.png",
+      "19_observe_trace_child_2560.png"
+    ]
+  },
+  "note": "Real trace exported from EvidenceGate to the official self-hosted Future AGI platform via OTLP HTTP; rows read back from the self-hosted ClickHouse spans table and observed in the self-hosted Observe UI. No Future AGI cloud account was used."
+}

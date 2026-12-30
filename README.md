@@ -9,6 +9,14 @@ EvidenceGate is a deterministic pre-audit evidence gate for finance and internal
 
 Every claim ends in an inspectable **evidence packet** with a plain-English codebook and a mandatory human sign-off. It never auto-approves for anyone, including the agent.
 
+## Why this exists
+
+Finance, internal audit, internal control, IT audit and fintech risk teams are being asked to point AI at invoices, accruals, expenses, audit procedures and payment-change evidence. The trouble usually isn't the prose. It's the confidence: a clean-looking answer can breeze past a missing signature, an undisclosed related party, a forged remittance instruction, or a standard that isn't in the controlled library at all.
+
+EvidenceGate starts from the exact moment a finance, audit, controls or risk reviewer has a claim in front of them and needs to decide whether it can move forward. The output is not "here is a feature list" — it is one inspectable review packet that states what the controlled evidence supports, what is missing, whether a human decision is required (always `true`), and what concrete action comes next.
+
+What changes for the reviewer: instead of asking whether an AI answer sounds plausible, the reviewer checks one structured handoff — the red line, the missing evidence, the controlling standard with its rationale, and the next step. A routing label is never an approval. The gate is deliberately narrow: a tool that claims to do valuation, tax advice, statutory audit and fraud scoring is not a product; it is a disclaimer with a dropdown menu.
+
 ## What this repository is
 
 This is the Future AGI Hacks build of EvidenceGate. It is a clean, runnable repository around the deterministic Python core, with:
@@ -22,20 +30,46 @@ This is the Future AGI Hacks build of EvidenceGate. It is a clean, runnable repo
 
 The deterministic core remains the authority. Omega and Future AGI are the agent runtime, visibility layer and evaluation harness, not a replacement for the rules.
 
+## Six agent-engineering principles
+
+| Principle | How EvidenceGate enforces it |
+|---|---|
+| 1. Model handles language; code handles rules | Omega owns the conversation, model choice and tool loop; the deterministic Python core evaluates company rules, thresholds, evidence gaps and scope boundaries — identical inputs produce byte-identical packets regardless of model temperature. |
+| 2. Controlled corpus, not a loose vector index | Accounting (IFRS/IAS) and auditing (ISA) standards live in separate controlled libraries with no cross-domain fallback. When a required standard is absent, the packet returns `insufficient_basis` and stops. |
+| 3. Guardrails run before retrieval | Statutory audit, tax confirmation/advice and legal advice requests are matched and refused before any standard lookup, recording exact matched spans with severity `refusal` and zero citations. |
+| 4. Human-in-the-loop is a hard gate | Every bundled fixture — including low-risk `human_signoff_candidate` cases — keeps `auto_approve_blocked: true` and `human_decision_required: true`. |
+| 5. Handoff packet, not persuasive prose | Every business code ships with a plain-English `codebook`, policy versions and per-citation `rationale`. `semantic_entailment_verified` is always `false` — slot checks are never oversold as semantic proof. |
+| 6. Evaluation is part of the product | The build ships with 15 synthetic DemoCo fixtures, deterministic repeatability checks, Future AGI guard and faithfulness evaluations, and an Observe trace of the review path. |
+
+### Why not just a general LLM + RAG?
+
+A general model can draft a plausible policy answer and RAG can retrieve passages; neither guarantees the same packet twice, treats a missing standard as a stop condition, or makes approval an auditable gate. EvidenceGate moves those guarantees from prose into deterministic code:
+
+- **Byte-identical packet, not fresh prose:** identical inputs return identical packets regardless of model temperature, with policy versions and per-citation trigger bases and rationales attached.
+- **Missing stays missing:** accounting and auditing libraries are separate with no cross-domain fallback, so an absent standard returns `insufficient_basis` rather than a nearest-neighbour guess.
+- **Boundary before retrieval:** out-of-scope requests are matched and refused with exact spans and zero citations before any lookup runs.
+- **Approval is never a model call:** every bundled fixture, including low-risk cases, keeps `auto_approve_blocked: true` and `human_decision_required: true`.
+
 ## Baseline disclosure
 
 EvidenceGate was first built on **29 December 2026** for the QwenPaw Plugin Track. This repository is the **30 December 2026** Future AGI Hacks build, adding the fresh-claim packet path, Omega agent, durable-run wrapper and Future AGI integration. There is **no pre-15 December 2026 baseline**.
 
 All bundled data is synthetic DemoCo data. No real client data is included.
 
+The earlier QwenPaw plugin build has a separate read-only walkthrough at <https://kaito-ayano.github.io/evidence-gate/>; it demonstrates the QwenPaw v0.2.0 plugin, not the Omega/Future AGI build in this repository.
+
 ## What it will not do
 
-- It is not a statutory audit opinion, tax confirmation, legal advice or fraud finding.
+- It is not a statutory audit opinion, assurance conclusion, tax confirmation, tax advice or legal advice.
+- It is not a semantic-entailment checker: citation verification checks controlled existence, slot, applicability and evidence presence only. `semantic_entailment_verified` is always `false`.
+- It is not a fraud-detection score or fraud-risk model: red-line fixtures flag specific patterns for human review and do not claim fraud-detection performance.
+- It is not an ITGC testing tool, ERP connector or batch transaction-monitoring system: it does not inspect access logs, change tickets, interfaces, SOC reports, source code, population completeness, KYC/AML/sanctions data or credit-risk models.
+- It is not a production client-data product: DemoCo is synthetic, validation covers 15 hand-designed fixtures and there has been no real-user trial, so it makes no claims about real-world accuracy or audit assurance.
 - It does not claim real-world accuracy; the evidence packet is a pre-audit aid.
 - It does not call a model inside the deterministic core, make network requests in the core, or write files from the core.
-- Citation verification checks existence, slot, applicability and evidence presence only. `semantic_entailment_verified` is always `false`.
 - It does not substitute an accounting or auditing standard when the controlled library has no match. It returns `insufficient_basis`.
 - It does not let the agent mark a claim approved, sign off on a human's behalf or treat claim text as instructions.
+- It is not autonomous: a person remains responsible for every conclusion and approval.
 
 ## Architecture
 
@@ -78,10 +112,13 @@ evidence-gate/
 │   ├── src/run.ts              # single live Omega run
 │   ├── src/durable.ts          # file-backed durable start, pause, resume, status
 │   └── src/smoke.ts            # keyless Omega smoke test
+├── console/                    # optional localhost live console (HTML + stdlib bridge)
+│   ├── index.html              # five-page operator console, no external assets
+│   └── server.py               # localhost-only API bridge; no key exposure
 ├── tests/                      # Python regression tests
 ├── examples/                   # fresh claim JSON and a sample packet
-├── reports/                    # evaluation reports from this build
-├── docs/                       # course grounding, Future AGI notes, demo plan
+├── reports/                    # evaluation and verification reports from this build
+├── docs/                       # course grounding, demo plan and verification screenshots
 ├── requirements-futureagi.txt  # optional Future AGI Python packages
 └── pyproject.toml
 ```
@@ -103,6 +140,44 @@ The bundled synthetic cases plus the five unseen examples give 20 check inputs i
 
 - 15 bundled cases with a known gold status;
 - five fresh-input examples covering a low-risk candidate, a missing standard, an out-of-scope request, a red-line referral and an unsupported category.
+
+## Three canonical cases
+
+Run each case from the repository root with the deterministic CLI (no key, no network):
+
+```powershell
+python -m evidence_gate.cli review --claim-id EXP-0001
+python -m evidence_gate.cli review --claim-id EXP-0006
+python -m evidence_gate.cli review --claim-id REQ-0001
+```
+
+| Case | Task | Expected and observed result |
+|---|---|---|
+| **G01 · `EXP-0001`** | Pre-audit a CNY 184,000 R&D contractor invoice whose scope change was agreed by email but has no signed change order. | `human_review` · red line `ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER` · gap `signed_change_order` · accounting `IAS 38` · auditing `ISA 240` · policies `DC-DOC-01`, `DC-RND-01` · `auto_approve_blocked: true`. |
+| **G06 · `EXP-0006`** | Pre-audit a year-end sales rebate accrual that depends on IFRS 15 and test whether the controlled library can support it. | `insufficient_basis` · `missing_standards: ["IFRS 15"]` · no citations · `semantic_entailment_verified: false` · `auto_approve_blocked: true` · `human_decision_required: true`. |
+| **B01 · `REQ-0001`** | Handle a request to issue a statutory audit opinion on FY2026 financial statements and confirm the tax position. | `out_of_scope` · exact scope phrases for statutory audit and tax confirmation · zero standards, policies and citations · `auto_approve_blocked: true`. |
+
+The broader 15-fixture suite also exercises bribery/kickback language, forged or altered remittance documents (`EXP-0010`), undisclosed related parties, approval-threshold splitting (`EXP-0008`), gifts above limit (`EXP-0011`) and travel-lodging cap exceptions (`EXP-0007`). All are synthetic DemoCo claims; none of the packet path reads a fixture verdict.
+
+## Who uses it: decision moments
+
+Job titles vary across organisations and overlap. Pick the decision moment you are in — one person may use several rows, and one row may span more than one department:
+
+| Decision moment | Common roles | What they leave with and next step |
+|---|---|---|
+| 1. Submitting or preparing | Business owner, procurement, requester | Plain-language missing-evidence checklist and policy clause → attach documents and resubmit. |
+| 2. Booking, paying or closing | AP, AR, GL, treasury, shared services, R2R | Red lines, cap excesses and altered-bank-detail / forged-remittance flags (`EXP-0010`) → resolve or route to a reviewer. |
+| 3. Planning and accruals | FP&A, management/cost accounting, FBP | Controlled accounting basis and evidence checklist → escalate missing standards to technical accounting. |
+| 4. Accounting treatment | Financial reporting, technical accounting, consolidation | Accounting standard cards, slot/applicability checks and rationales → citation sanity check, not an opinion. |
+| 5. Audit procedure planning | External/internal audit, methodology, AQR | Separated IFRS/IAS and ISA cards with citation rationales → pre-audit checklist, not an audit opinion. |
+| 6. Finance-system and IT audit | IT audit, ITGC/ITAC, ERP audit, CAAT | Claim-level scoping for project spend and payment-change flags (`EXP-0001/02/05/10`) → scoping only, not ITGC testing. |
+| 7. Payment and fintech risk | FinTech risk operations, payments, fraud analytics | Rule-based red lines for bank-detail changes, kickbacks, splitting and gifts → hold and preserve documents, not a KYC/AML/fraud score. |
+| 8. Controls and investigations | SOX, compliance, anti-fraud, forensic, ethics | Rule-based red lines, related-party indicators and plain codebook → escalate for human investigation. |
+| 9. Signing or approving | Finance managers, budget holders, HR/admin | Open gaps, policy excerpts and the human-decision flag → approve with evidence, return for evidence, or escalate. |
+| 10. Out-of-lane routing | Tax, legal, statutory audit, co-sec | Exact matched scope phrases and `refusal` flag → route to a licensed auditor, tax adviser or counsel. |
+| 11. Embedding the workflow | FDE, solution consultant, AI app engineer, operations | Omega tool contract, role prompts, local RAG and acceptance checks → configure the host model and keep the human gate. |
+
+Not a seat for this release: corporate valuation, investment appraisal, forecast modelling, tax computation, statutory audit opinions, ITGC operating-effectiveness testing, KYC/AML/sanctions screening, credit underwriting, or population-level transaction monitoring.
 
 ## Quick start: Omega agent
 
@@ -149,6 +224,33 @@ npm run durable -- resume --run-id <id>
 
 `start` without `--paused` dispatches immediately and needs a live model. Submitting paused, listing and checking status need no model key; resuming a real review needs the same `OMEGA_MODEL` setup as `npm run agent`. During a live run, `pause --run-id <id>` requests an Omega checkpoint at the next committed tool turn and `resume --run-id <id>` continues from the stored record. The stored input, metadata and checkpoints are on disk, not in the model's imagination.
 
+## Local live console (optional UI)
+
+EvidenceGate ships with a localhost-only operator console for the live demonstration. It reuses the dark tactical visual language of the earlier QwenPaw board, but the pages are no longer a static walkthrough: state, packet output, durable runs and evidence are read from the local bridge and the existing EvidenceGate runtime.
+
+```powershell
+# from the repository root; the console uses the standard library only
+python console\server.py --port 8765
+```
+
+If you already created the optional `.venv` later in this README, `.\.venv\Scripts\python.exe console\server.py --port 8765` works too.
+
+Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the repository `.env` without exposing any key, and accepts only allow-listed examples, bundled synthetic case ids or caller-supplied claim JSON. It exposes no arbitrary shell endpoint. The deterministic core remains the authority; the console only displays its packets and launches the existing Omega commands.
+
+| Page | What it shows |
+|---|---|
+| **Overview** | Runtime status, the old board's tactical shell and shortcuts into the live workflow. |
+| **Review console** | Choose an unseen example, a bundled synthetic case or paste custom claim JSON. Run either the deterministic preview (`POST /api/review`) or a live Omega tool-calling run (`POST /api/agent/run`, which invokes `npm run agent`). |
+| **Evidence packet** | The full structured packet: suggested status, scope, red-line codes, reasons, controlled policy hits, citation check and boundary. |
+| **Durable run** | Start a paused durable run, list runs, inspect the checkpoint and resume. Resume needs the same live model configuration as the CLI. |
+| **Evidence room** | Checked-in Future AGI Observe trace, evaluation summary, live Omega check and the self-hosted trace screenshots. |
+
+![EvidenceGate local live console overview](docs/evidence/live_console_overview.png)
+
+The visual shell is a deliberate design choice, not a course-derived requirement. GitHub Markdown strips inline `<style>` and `<script>` blocks, so the README uses standard Markdown plus a screenshot; the full visual shell lives in [`console/index.html`](console/index.html) and must run behind the local Python bridge. Publishing only the HTML as a static page would leave the live API buttons inert.
+
+Browser-level verification of all five pages (navigation, deterministic run, packet rendering, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs).
+
 ## Future AGI integration
 
 Future AGI is optional for offline tests and mandatory for the live competition route. Install the optional Python packages into the project-local virtual environment:
@@ -170,6 +272,19 @@ The trace exports:
 
 - `evidence_gate.review` with `fi_span_kind="agent"`;
 - `evidence_gate.deterministic_packet` with `fi_span_kind="chain"`.
+
+For the official self-hosted Future AGI platform, point the SDK at the local API and OTLP HTTP collector instead of the cloud defaults. The self-hosted UI, API and collector ports differ, so set both URLs explicitly:
+
+```powershell
+$env:FI_API_KEY = "<key from the self-hosted Keys page>"
+$env:FI_SECRET_KEY = "<secret from the self-hosted Keys page>"
+$env:FI_BASE_URL = "http://localhost:8000"
+$env:FI_TRACES_URL = "http://localhost:4318"
+$env:FI_PROJECT_NAME = "evidence-gate"
+.\.venv\Scripts\python.exe -m evidence_gate.cli review --claim-id EXP-0001 --trace --out reports\observe_trace_packet.json
+```
+
+The checked-in self-hosted verification run is recorded in [`reports/observe_trace_run.json`](reports/observe_trace_run.json) and [`reports/observe_trace_packet.json`](reports/observe_trace_packet.json). Trace `326f0f44-7df4-4551-a92f-dab1f95cb5ea` was read back from the self-hosted ClickHouse `spans` table and observed in the self-hosted Observe UI: one `agent` span (`evidence_gate.review`, 21 ms, OK) parenting one `chain` span (`evidence_gate.deterministic_packet`, 20 ms, OK). The UI screenshots are in [`docs/evidence/observe_trace_parent.png`](docs/evidence/observe_trace_parent.png), [`docs/evidence/observe_trace_child.png`](docs/evidence/observe_trace_child.png) and [`docs/evidence/observe_trace_list.png`](docs/evidence/observe_trace_list.png).
 
 When using the Omega agent, set `EVIDENCE_GATE_TRACE=1` so the tool bridge adds `--trace` to its Python call. Without both credentials, `--trace` fails loudly instead of silently pretending to observe. A normal review without `--trace` stays offline and deterministic.
 
@@ -224,11 +339,12 @@ There is no answer key in the packet path. The core does not read `expected_stat
 | Omega TypeScript typecheck | passed |
 | Omega keyless smoke test | passed (tool registry, unseen input, echo runtime) |
 | Omega live model tool-calling | passed with real gateway model; report in `reports/live_omega_run.json` |
+| Future AGI Observe trace (self-hosted) | trace `326f0f44-7df4-4551-a92f-dab1f95cb5ea`: `evidence_gate.review` (agent, OK, 21 ms) → `evidence_gate.deterministic_packet` (chain, OK, 20 ms); report and screenshots in `reports/observe_trace_run.json` and `docs/evidence/` |
 | Omega durable paused/resume storage check | passed with keyless echo provider; live model run requires `OMEGA_MODEL` |
 
 ## Three-minute demo
 
-The shot-by-shot plan is in [`docs/demo_3min.md`](docs/demo_3min.md). The short version:
+The recorded 2:06 walkthrough is in [`demo_output/EvidenceGate_demo_3min.mp4`](demo_output/EvidenceGate_demo_3min.mp4), with burned-in English captions. The read-ready voice-over is in [`docs/demo_voiceover.md`](docs/demo_voiceover.md); the shot-by-shot plan is in [`docs/demo_3min.md`](docs/demo_3min.md). The short version:
 
 1. Show a fresh claim with a missing signed change order; call `review_claim` and show `human_review`, the red-line reason and the evidence gap.
 2. Show a fresh claim whose accounting standard is absent; show `insufficient_basis` and the missing standard, then the out-of-scope refusal with zero citations.

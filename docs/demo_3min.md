@@ -1,10 +1,12 @@
 # Three-minute demo plan
 
+**Read-ready narration:** [`docs/demo_voiceover.md`](demo_voiceover.md).
+
 **Goal:** show one real job, one deterministic gate and one visible Future AGI loop without turning the video into a product tour. The tone is dry British English with a bit of bite; the content is factual.
 
 ## Pre-flight (before recording)
 
-- Start in `D:\赛程管理\Future_AGI_Hacks\evidence-gate` with a clean terminal.
+- Start in the repository root (`evidence-gate`) with a clean terminal.
 - Python tests have passed: `python -m unittest discover -s tests -v`.
 - Omega smoke has passed: `cd omega_agent; npm run smoke; npm run typecheck`.
 - A live `OMEGA_MODEL` route is set if the run is meant to show a model. Do not record a model run with the `echo` provider and imply it was a real review; `echo` is for runtime smoke only.
@@ -72,7 +74,7 @@ python -m evidence_gate.cli eval --engine futureagi --out reports/eval_futureagi
 
 **Say:**
 
-> Omega supplies the agent loop and the tool call. Future AGI's traceAI shows the review as an agent span and the deterministic packet as a chain span. Agent Learning Kit runs `contains` guard checks across all twenty inputs. This is a guard check on the packet contract, not a claim of real-world accuracy. The opt-in model-based faithfulness check also ran on all twenty inputs with the DeBERTa NLI cross-encoder: twelve passed, average score 0.5572, and the remaining eight are below the default threshold because the NLI model marks many packet restatements as neutral. That is a narration-entailment check, not a claim that the accounting conclusion is correct.
+> Omega supplies the agent loop and the tool call. Future AGI's traceAI shows the review as an agent span and the deterministic packet as a chain span. Agent Learning Kit runs `contains` guard checks across all twenty inputs: twenty of twenty cases, sixty checks. This is a guard check on the packet contract, not a claim of real-world accuracy. The optional NLI faithfulness diagnostic stays in the repository for transparency; it measures whether the plain-English brief is entailed by packet facts, not whether the accounting conclusion is correct.
 
 ## 2:25–2:55 — Durable pause and resume
 
@@ -105,5 +107,6 @@ Use a real model for `resume` if the recording claims a live run. If only the st
 
 - Do not show real personal names, real client data, API keys, browser profiles or private messages.
 - Do not call a synthetic result an accuracy rate.
+- Do not lead with the optional NLI faithfulness score; lead with the deterministic hard gates and the 20/20 `contains` guard result. The NLI diagnostic and its limits belong in the README for transparency.
 - Do not claim the Future AGI dashboard shows a trace unless you opened it and verified it.
 - Do not show a real-name commit identity; the repository uses the public pen name only.
