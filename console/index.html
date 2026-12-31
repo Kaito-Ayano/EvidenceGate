@@ -2471,7 +2471,7 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
       <!-- ================= DURABLE ================= -->
       <section class="page" data-page="durable" id="page-durable">
         <div class="section-head">
-          <div><div class="kicker">Durable run</div><h2>Pause. Inspect the checkpoint. Resume.</h2><p>Track 01 asks whether the work survives a pause. These controls call Omega's durable CLI and read its file-backed store.</p></div>
+          <div><div class="kicker">Durable run</div><h2>Pause. Inspect the checkpoint. Resume.</h2><p>Track 01 asks whether the work survives a pause. Start a run, click Pause while the model is working, inspect the stored checkpoint, then Resume. These controls run Omega's durable controller over its file-backed store.</p></div>
           <button class="btn ghost" type="button" id="refreshDurableBtn">Refresh run list</button>
         </div>
 
@@ -2480,6 +2480,7 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
             <div class="eyebrow"><span class="line"></span> Start</div>
             <h2 class="mt-16">New durable run</h2>
             <label class="field"><span class="field-label">Synthetic sample</span><select id="durableSample"></select></label>
+            <label class="check-line"><input type="checkbox" id="durableUseCustom"> Use the custom claim JSON from the Review console</label>
             <label class="check-line"><input type="checkbox" id="durablePaused" checked> Start paused for a judge/reviewer checkpoint</label>
             <div class="btn-row">
               <button class="btn amber" type="button" id="startDurableBtn">Start durable run</button>
@@ -2487,7 +2488,7 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
             </div>
             <div class="run-progress hidden" id="durableProgress"><span class="spinner" aria-hidden="true"></span><span id="durableProgressText">Working…</span></div>
             <div class="callout red hidden" id="durableError"></div>
-            <div class="callout amber mt-16"><strong>Live model required for resume:</strong> a paused start can be created without a model call. Resuming a run with a live model can take several seconds; do not treat a storage-only smoke test as a live review.</div>
+            <div class="callout amber mt-16"><strong>Live model required:</strong> a paused start can be created without a model call. A live run or resume needs the configured model and can take several seconds; do not treat a storage-only smoke test as a live review.</div>
           </div>
 
           <div class="panel glow">
@@ -2535,6 +2536,7 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
     run: null,
     durableRuns: [],
     durableSelected: null,
+    durablePollToken: 0,
     busy: false,
   };
 
@@ -3000,6 +3002,10 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
       <div class="status-banner ${cls}" style="margin-top:0">
         <div class="status-main"><span class="label">Run ${esc(run.id || "—")}</span><span class="value">${esc(status)}</span></div>
         <div class="status-flags"><span class="flag">session <strong>${esc(run.session_id || "—")}</strong></span><span class="flag">checkpoints <strong>${esc(String(checkpointCount))}</strong></span></div>
+        <div class="run-actions" style="margin-top:8px">
+          ${status === "running" ? `<button class="btn amber" type="button" data-durable-action="pause" data-run-id="${esc(run.id || "")}">Pause run</button>` : ""}
+          ${status === "paused" ? `<button class="btn" type="button" data-durable-action="resume" data-run-id="${esc(run.id || "")}">Resume run</button>` : ""}
+        </div>
       </div>
       <details class="raw-details" open><summary>Raw run JSON</summary><pre>${esc(pretty(run))}</pre></details>`;
   }
@@ -3019,37 +3025,131 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
     }
   }
 
+  function applyDurableCompletion(run) {
+    const packet = extractPacketFromDurable(run);
+    if (!packet) return;
+    state.run = {
+      ok: true,
+      mode: "omega_agent",
+      packet,
+      final_answer: run.content || "",
+      elapsed_ms: null,
+      model: "durable run",
+      tool_gate_ok: true,
+      trace_id: run.trace_id,
+    };
+    saveLast();
+    renderRun();
+  }
+
+  function sleep(ms) { return new Promise((resolve) => setTimeout(resolve, ms)); }
+
+  async function pollDurableRun(runId, { seenRunning = false, title = "Selected run", initialText = "Reading durable store…" } = {}) {
+    const token = ++state.durablePollToken;
+    const progress = $("#durableProgress");
+    const label = (text) => {
+      if (!progress) return;
+      setHidden(progress, false);
+      const t = $("#durableProgressText");
+      if (t) t.textContent = text;
+    };
+    label(initialText);
+    const startedAt = Date.now();
+    let observedRunning = seenRunning;
+    while (state.durablePollToken === token) {
+      let result;
+      try {
+        result = await postJson("/api/durable", { action: "list" });
+      } catch (error) {
+        showError("durableError", error);
+        break;
+      }
+      if (state.durablePollToken !== token) return;
+      state.durableRuns = Array.isArray(result.runs) ? result.runs : [];
+      renderDurableRuns();
+      const run = state.durableRuns.find((r) => r.id === runId);
+      if (!run) { await sleep(300); continue; }
+      state.durableSelected = run;
+      renderDurableDetail(run, title);
+      const status = String(run.status || "");
+      if (status === "running") {
+        observedRunning = true;
+        label("Live run is running — click Pause to stop it at the next checkpoint.");
+      } else if (status === "queued") {
+        label("Live run queued…");
+      }
+      if (["succeeded", "failed", "cancelled", "completed"].includes(status)) {
+        applyDurableCompletion(run);
+        break;
+      }
+      if (status === "paused") {
+        if (observedRunning) break;
+        if (Date.now() - startedAt > 15000) {
+          showError("durableError", new Error("The background resume did not start within 15s. Use Resume on the parked run."));
+          break;
+        }
+      }
+      await sleep(80);
+    }
+    if (state.durablePollToken === token && progress) setHidden(progress, true);
+  }
+
   async function durableAction(action, runId = null) {
     if (state.busy) return;
     const payload = { action };
     if (runId) payload.run_id = runId;
     if (action === "start") {
-      const sample = $("#durableSample") && $("#durableSample").value;
-      if (!sample) { showError("durableError", new Error("No sample selected.")); return; }
-      payload.sample = sample;
+      const useCustom = Boolean($("#durableUseCustom") && $("#durableUseCustom").checked);
+      if (useCustom) {
+        const raw = (($("#customJson") && $("#customJson").value) || "").trim();
+        if (!raw) { showError("durableError", new Error("Paste a claim JSON object in the Review console first.")); return; }
+        try {
+          const parsed = JSON.parse(raw);
+          if (!parsed || Array.isArray(parsed) || typeof parsed !== "object") throw new Error("Claim JSON must be an object.");
+        } catch (error) {
+          showError("durableError", new Error(`Claim JSON is not valid JSON: ${error.message}`));
+          return;
+        }
+        payload.claim_json = raw;
+      } else {
+        const sample = $("#durableSample") && $("#durableSample").value;
+        if (!sample) { showError("durableError", new Error("No sample selected.")); return; }
+        payload.sample = sample;
+      }
       payload.paused = Boolean($("#durablePaused") && $("#durablePaused").checked);
     }
     clearError("durableError");
-    setBusy(true, action === "resume" ? "Resuming durable run with the live model…" : action === "start" ? "Creating durable checkpoint…" : "Reading durable store…");
+    const progressText = action === "resume" ? "Resuming durable run with the live model…" : action === "start" ? "Starting durable run…" : "Reading durable store…";
+    setBusy(true, progressText);
     const progress = $("#durableProgress");
-    if (progress) { setHidden(progress, false); const t = $("#durableProgressText"); if (t) t.textContent = action === "resume" ? "Resuming durable run with the live model…" : action === "start" ? "Creating durable checkpoint…" : "Reading durable store…"; }
+    if (progress) { setHidden(progress, false); const t = $("#durableProgressText"); if (t) t.textContent = progressText; }
+    let followUp = null;
     try {
       const result = await postJson("/api/durable", payload);
       if (result.run) {
-        state.durableSelected = result.run;
-        renderDurableDetail(result.run, action === "resume" ? "Resumed run" : action === "start" ? "New run" : "Selected run");
-        if (action === "resume") {
-          const packet = extractPacketFromDurable(result.run);
-          if (packet) { state.run = { ok: true, mode: "omega_agent", packet, final_answer: result.run.content || "", elapsed_ms: null, model: "durable resume", tool_gate_ok: true, trace_id: result.run.trace_id }; saveLast(); renderRun(); }
+        if (action === "start" && result.background) {
+          state.durableSelected = { ...result.run, status: "queued" };
+          renderDurableDetail(state.durableSelected, "New run");
+          followUp = () => pollDurableRun(result.run.id, { seenRunning: false, title: "New run", initialText: "Starting durable run — waiting for the live model…" });
+        } else {
+          state.durableSelected = result.run;
+          renderDurableDetail(result.run, action === "resume" ? "Resumed run" : action === "start" ? "New run" : "Selected run");
+          if (action === "resume") applyDurableCompletion(result.run);
         }
       }
       await loadDurableRuns();
-      if (state.durableSelected) renderDurableDetail(state.durableSelected, action === "resume" ? "Resumed run" : action === "start" ? "New run" : "Selected run");
+      if (state.durableSelected && !(action === "start" && result.background)) {
+        renderDurableDetail(state.durableSelected, action === "resume" ? "Resumed run" : action === "start" ? "New run" : "Selected run");
+      }
+      if (action === "pause" && runId) {
+        followUp = () => pollDurableRun(runId, { seenRunning: true, title: "Selected run", initialText: "Pause requested — waiting for the next checkpoint…" });
+      }
     } catch (error) {
       showError("durableError", error);
     } finally {
       setBusy(false);
       if (progress) setHidden(progress, true);
+      if (followUp) followUp();
     }
   }
 
@@ -3179,6 +3279,12 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
 
     const durableRuns = $("#durableRuns");
     if (durableRuns) durableRuns.addEventListener("click", (event) => {
+      const btn = event.target.closest("[data-durable-action]");
+      if (!btn) return;
+      durableAction(btn.dataset.durableAction, btn.dataset.runId);
+    });
+    const durableDetail = $("#durableDetail");
+    if (durableDetail) durableDetail.addEventListener("click", (event) => {
       const btn = event.target.closest("[data-durable-action]");
       if (!btn) return;
       durableAction(btn.dataset.durableAction, btn.dataset.runId);

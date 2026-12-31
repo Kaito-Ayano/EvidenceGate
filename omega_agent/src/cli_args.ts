@@ -1,3 +1,4 @@
+import fs from "node:fs";
 import path from "node:path";
 import type { ReviewInput } from "./bridge.ts";
 
@@ -29,6 +30,29 @@ export function parseReviewArgs(argv: string[]): ReviewInput {
     input.claim_file = path.resolve(process.cwd(), input.claim_file);
   }
   return input;
+}
+
+export function claimDisplayId(input: ReviewInput): string {
+  if (input.claim_id) return input.claim_id;
+  const fromJson = (raw: string): string | undefined => {
+    try {
+      const parsed = JSON.parse(raw) as Record<string, unknown>;
+      const claim = parsed.claim && typeof parsed.claim === "object" ? (parsed.claim as Record<string, unknown>) : parsed;
+      const id = claim.claim_id ?? parsed.claim_id;
+      return typeof id === "string" && id ? id : undefined;
+    } catch {
+      return undefined;
+    }
+  };
+  if (input.claim_file) {
+    try {
+      return fromJson(fs.readFileSync(input.claim_file, "utf8")) ?? "unseen";
+    } catch {
+      return "unseen";
+    }
+  }
+  if (input.claim_json) return fromJson(input.claim_json) ?? "unseen";
+  return "unseen";
 }
 
 export function splitOptions(

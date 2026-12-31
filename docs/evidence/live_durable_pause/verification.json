@@ -1,0 +1,51 @@
+{
+  "generated_at_utc": "2026-12-30T23:21:39.483Z",
+  "method": "headless browser over CDP against the local console (bridge-backed durable controller)",
+  "claim_id": "JUDGE-0101",
+  "run_id": "durable_run_a1dee1b1-9ce3-410d-b0c6-28c18b119300",
+  "timings_ms": {
+    "start_click_to_running": 56,
+    "pause_click_to_paused": 6030,
+    "resume_click_to_succeeded": 10143
+  },
+  "paused_snapshot": {
+    "id": "durable_run_a1dee1b1-9ce3-410d-b0c6-28c18b119300",
+    "status": "paused",
+    "session_id": "evidence-gate-JUDGE-0101",
+    "checkpoints": 6,
+    "checkpoint_reasons": [
+      "Submitted parked for a judge/reviewer checkpoint.",
+      "Resumed by operator.",
+      "Runtime tool journal entry.",
+      "Runtime tool journal entry.",
+      "Agent turn committed.",
+      "Operator/judge pause"
+    ],
+    "has_final_content": false,
+    "ended_at": null
+  },
+  "resumed_snapshot": {
+    "id": "durable_run_a1dee1b1-9ce3-410d-b0c6-28c18b119300",
+    "status": "succeeded",
+    "session_id": "evidence-gate-JUDGE-0101",
+    "checkpoints": 7,
+    "checkpoint_reasons": [
+      "Submitted parked for a judge/reviewer checkpoint.",
+      "Resumed by operator.",
+      "Runtime tool journal entry.",
+      "Runtime tool journal entry.",
+      "Agent turn committed.",
+      "Operator/judge pause",
+      "Resumed by operator."
+    ],
+    "content_preview": "Here is the factual handover for **JUDGE-0101**. |  | **Suggested status:** `human_review` — automatic approval is blocked and a human decision is required. |  | **Scope:** `in_scope`. Red-line flag: **true**. Evidence gaps: none. Policy exception: false. |  | **Red-line / evidence flags:** | - `BRIBERY_OR_KICKBACK` (severity: redline) — the claim text describes bribery, a kickback, a facilitation payment, or a gift to a public official or state-owned enterprise employee.",
+    "content_names_claim_id": true,
+    "content_reflects_fresh_claim_bribery_facts": true
+  },
+  "assertions": {
+    "fresh_claim_used_not_default_exp_0001": true,
+    "pause_happened_mid_run_without_final_content": true,
+    "resume_finished_same_run_with_fresh_claim": true
+  },
+  "screenshot": "01_paused.png"
+}

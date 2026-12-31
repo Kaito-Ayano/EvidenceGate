@@ -16,12 +16,14 @@ bundled case ids, or caller-supplied claim JSON.
 from __future__ import annotations
 
 import argparse
+import atexit
 import json
 import os
 import re
 import shutil
 import subprocess
 import sys
+import threading
 import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -392,51 +394,166 @@ def build_deterministic_result(payload: dict[str, Any]) -> dict[str, Any]:
     return {"ok": True, "mode": "deterministic_preview", "elapsed_ms": elapsed_ms, "packet": packet}
 
 
+class DurableBridge:
+    """JSON-lines client for omega_agent/src/durable_bridge.ts.
+
+    A single long-lived Omega runtime keeps list/status/pause fast enough to
+    catch a committed-turn pause boundary while a model call is still running.
+    """
+
+    def __init__(self) -> None:
+        self._proc: subprocess.Popen[str] | None = None
+        self._write_lock = threading.Lock()
+        self._state_lock = threading.Lock()
+        self._pending: dict[int, tuple[threading.Event, dict[str, Any]]] = {}
+        self._next_id = 0
+
+    def _resolve(self, request_id: int, slot: dict[str, Any]) -> None:
+        with self._state_lock:
+            entry = self._pending.pop(request_id, None)
+        if entry:
+            entry[0].set()
+
+    def _ensure_started(self) -> None:
+        if self._proc is not None and self._proc.poll() is None:
+            return
+        node = shutil.which("node") or "node"
+        tsx_cli = OMEGA_DIR / "node_modules" / "tsx" / "dist" / "cli.mjs"
+        if not tsx_cli.is_file():
+            raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, "tsx CLI not found for the durable bridge.", "BRIDGE_MISSING")
+        log_dir = ROOT / ".tmp"
+        log_dir.mkdir(parents=True, exist_ok=True)
+        self._log_file = open(log_dir / "durable_bridge.log", "a", encoding="utf-8")
+        self._proc = subprocess.Popen(
+            [node, str(tsx_cli), "src/durable_bridge.ts"],
+            cwd=str(OMEGA_DIR),
+            env=project_environment(),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=self._log_file,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+        )
+        threading.Thread(target=self._read_loop, args=(self._proc,), name="durable-bridge-reader", daemon=True).start()
+
+    def _read_loop(self, proc: subprocess.Popen[str]) -> None:
+        assert proc.stdout is not None
+        try:
+            for raw in proc.stdout:
+                line = raw.strip()
+                if not line:
+                    continue
+                try:
+                    message = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                request_id = message.get("id")
+                if not isinstance(request_id, int):
+                    continue
+                with self._state_lock:
+                    entry = self._pending.get(request_id)
+                if not entry:
+                    continue
+                entry[1].update(message)
+                self._resolve(request_id, entry[1])
+        finally:
+            with self._state_lock:
+                pending = list(self._pending.values())
+                self._pending.clear()
+                if self._proc is proc:
+                    self._proc = None
+            for _event, slot in pending:
+                slot.setdefault("ok", False)
+                slot.setdefault("error", "Durable bridge process exited.")
+                _event.set()
+
+    def request(self, command: str, args: list[str] | None = None, run_id: str | None = None, timeout: int = SUBPROCESS_TIMEOUT_SECONDS) -> Any:
+        event = threading.Event()
+        slot: dict[str, Any] = {"ok": False, "error": "Durable bridge request did not complete."}
+        with self._state_lock:
+            self._ensure_started()
+            self._next_id += 1
+            request_id = self._next_id
+            self._pending[request_id] = (event, slot)
+        payload: dict[str, Any] = {"id": request_id, "command": command}
+        if args is not None:
+            payload["args"] = args
+        if run_id is not None:
+            payload["run_id"] = run_id
+        assert self._proc is not None and self._proc.stdin is not None
+        try:
+            with self._write_lock:
+                self._proc.stdin.write(json.dumps(payload) + "\n")
+                self._proc.stdin.flush()
+        except (BrokenPipeError, OSError) as exc:
+            self._resolve(request_id, slot)
+            self._proc = None
+            raise ApiError(HTTPStatus.SERVICE_UNAVAILABLE, f"Durable bridge is not running: {exc}", "BRIDGE_UNAVAILABLE") from None
+        if not event.wait(timeout):
+            self._resolve(request_id, slot)
+            raise ApiError(HTTPStatus.GATEWAY_TIMEOUT, f"Durable bridge timed out after {timeout}s", "TIMEOUT")
+        if not slot.get("ok"):
+            raise ApiError(HTTPStatus.BAD_GATEWAY, str(slot.get("error") or "Durable bridge request failed."), "DURABLE_BRIDGE_FAILED")
+        return slot.get("result")
+
+    def stop(self) -> None:
+        proc = self._proc
+        self._proc = None
+        if proc is not None and proc.poll() is None:
+            try:
+                if proc.stdin:
+                    proc.stdin.close()
+                proc.terminate()
+            except OSError:
+                pass
+
+
+_DURABLE_BRIDGE = DurableBridge()
+atexit.register(_DURABLE_BRIDGE.stop)
+
+
+def start_background_resume(run_id: str) -> None:
+    """Resume a parked durable run without blocking the HTTP response."""
+    def worker() -> None:
+        try:
+            _DURABLE_BRIDGE.request("resume", run_id=run_id, timeout=SUBPROCESS_TIMEOUT_SECONDS)
+        except Exception as exc:  # pragma: no cover - defensive logging for a detached job
+            log_dir = ROOT / ".tmp"
+            log_dir.mkdir(parents=True, exist_ok=True)
+            (log_dir / f"durable_resume_{run_id}.log").write_text(str(exc), encoding="utf-8")
+
+    threading.Thread(target=worker, name=f"durable-resume-{run_id}", daemon=True).start()
+
+
 def durable_command(payload: dict[str, Any]) -> dict[str, Any]:
     action = payload.get("action")
     run_id = payload.get("run_id")
 
     if action == "list":
-        cmd = [npm_executable(), "run", "durable", "--", "list"]
-        proc = run_process(cmd, OMEGA_DIR)
-        if proc.returncode != 0:
-            detail = (proc.stderr or proc.stdout or "durable list failed").strip()
-            raise ApiError(HTTPStatus.BAD_GATEWAY, detail[-4000:], "DURABLE_LIST_FAILED")
-        try:
-            runs = extract_json_payload(proc.stdout)
-        except ValueError as exc:
-            raise ApiError(HTTPStatus.BAD_GATEWAY, str(exc), "DURABLE_PARSE_FAILED") from None
+        runs = _DURABLE_BRIDGE.request("list")
         if not isinstance(runs, list):
             raise ApiError(HTTPStatus.BAD_GATEWAY, "Unexpected durable list payload.", "DURABLE_PARSE_FAILED")
         return {"ok": True, "mode": "omega_durable", "runs": runs}
 
     if action == "start":
         review_args = review_cli_args(payload)
-        cmd = [npm_executable(), "run", "durable", "--", "start", *review_args]
-        if bool(payload.get("paused")):
-            cmd.append("--paused")
-        proc = run_process(cmd, OMEGA_DIR)
-        if proc.returncode != 0:
-            detail = (proc.stderr or proc.stdout or "durable start failed").strip()
-            raise ApiError(HTTPStatus.BAD_GATEWAY, detail[-4000:], "DURABLE_START_FAILED")
-        try:
-            run = extract_json_payload(proc.stdout)
-        except ValueError as exc:
-            raise ApiError(HTTPStatus.BAD_GATEWAY, str(exc), "DURABLE_PARSE_FAILED") from None
-        return {"ok": True, "mode": "omega_durable", "run": run}
+        pre_paused = bool(payload.get("paused"))
+        # Always create the run parked first so the HTTP response is immediate
+        # and the caller gets a run id before any model call starts.
+        run = _DURABLE_BRIDGE.request("start", args=review_args)
+        if not isinstance(run, dict) or not isinstance(run.get("id"), str):
+            raise ApiError(HTTPStatus.BAD_GATEWAY, "Unexpected durable start payload.", "DURABLE_PARSE_FAILED")
+        background = not pre_paused
+        if background:
+            start_background_resume(run["id"])
+        return {"ok": True, "mode": "omega_durable", "run": run, "background": background}
 
     if action in {"pause", "resume", "status"}:
         if not isinstance(run_id, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{4,128}", run_id):
             raise ApiError(HTTPStatus.BAD_REQUEST, "A valid run_id is required.", "INVALID_RUN_ID")
-        cmd = [npm_executable(), "run", "durable", "--", action, "--run-id", run_id]
-        proc = run_process(cmd, OMEGA_DIR)
-        if proc.returncode != 0:
-            detail = (proc.stderr or proc.stdout or f"durable {action} failed").strip()
-            raise ApiError(HTTPStatus.BAD_GATEWAY, detail[-4000:], f"DURABLE_{action.upper()}_FAILED")
-        try:
-            run = extract_json_payload(proc.stdout)
-        except ValueError as exc:
-            raise ApiError(HTTPStatus.BAD_GATEWAY, str(exc), "DURABLE_PARSE_FAILED") from None
+        run = _DURABLE_BRIDGE.request(action, run_id=run_id)
         return {"ok": True, "mode": "omega_durable", "run": run}
 
     raise ApiError(HTTPStatus.BAD_REQUEST, "Unknown durable action.", "INVALID_ACTION")

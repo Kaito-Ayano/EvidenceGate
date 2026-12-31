@@ -114,6 +114,7 @@ async function shot(name) {
 await send("Runtime.enable");
 await send("Page.enable");
 await send("Network.enable");
+await send("Page.bringToFront");
 await send("Page.navigate", { url: `${BASE_URL}/` });
 await waitFor(
   "initial boot and samples",
@@ -184,6 +185,7 @@ await shot("04_durable.png");
 
 await click('[data-page-target="evidence"]');
 await waitFor("evidence room rendered", "document.querySelector('.page.active')?.dataset.page === 'evidence' && document.querySelector('#evidenceContent .evidence-grid')");
+await ev(`document.querySelector('#evidenceContent .shot-card img')?.scrollIntoView({ block: 'center' })`);
 await waitFor("evidence screenshots loaded", "Array.from(document.querySelectorAll('#evidenceContent .shot-card img')).length === 3 && Array.from(document.querySelectorAll('#evidenceContent .shot-card img')).every((img) => img.complete && img.naturalWidth > 0)");
 checks.evidence = await ev(`(() => ({
   activePage: document.querySelector('.page.active')?.dataset.page,

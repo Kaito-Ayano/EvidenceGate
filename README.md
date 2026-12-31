@@ -111,6 +111,7 @@ evidence-gate/
 │   ├── src/bridge.ts           # Python subprocess bridge and factual brief
 │   ├── src/run.ts              # single live Omega run
 │   ├── src/durable.ts          # file-backed durable start, pause, resume, status
+│   ├── src/durable_bridge.ts   # long-lived JSON-lines bridge for the local console
 │   └── src/smoke.ts            # keyless Omega smoke test
 ├── console/                    # optional localhost live console (HTML + stdlib bridge)
 │   ├── index.html              # five-page operator console, no external assets
@@ -216,13 +217,14 @@ The agent is instructed to call `review_claim`, report the packet's suggested st
 
 ```powershell
 cd omega_agent
-npm run durable -- start --claim-id EXP-0001 --paused
+npm run durable -- start --claim-file ..\examples\claim_unseen_clean_server.json --paused
 npm run durable -- list
 npm run durable -- status --run-id <id>
+npm run durable -- pause --run-id <id>
 npm run durable -- resume --run-id <id>
 ```
 
-`start` without `--paused` dispatches immediately and needs a live model. Submitting paused, listing and checking status need no model key; resuming a real review needs the same `OMEGA_MODEL` setup as `npm run agent`. During a live run, `pause --run-id <id>` requests an Omega checkpoint at the next committed tool turn and `resume --run-id <id>` continues from the stored record. The stored input, metadata and checkpoints are on disk, not in the model's imagination.
+`start` accepts the same `--claim-id`, `--claim-file` and `--claim-json` arguments as `npm run agent`, and a new claim keeps its own session id (for example `evidence-gate-JUDGE-0101`). `start` without `--paused` dispatches immediately and needs a live model. Submitting paused, listing and checking status need no model key; resuming a real review needs the same `OMEGA_MODEL` setup as `npm run agent`. During a live run, `pause --run-id <id>` records an Omega pause request that is honoured at the next committed tool turn: it stops before the final handover, leaves the packet unfinished and keeps the journal on disk. `resume --run-id <id>` continues from that stored record. Issue the pause while the model is still working; a request that arrives after the last committed turn cannot abort finalisation, because Omega only cuts at a committed boundary. The stored input, metadata and checkpoints are on disk, not in the model's imagination.
 
 ## Local live console (optional UI)
 
@@ -235,14 +237,14 @@ python console\server.py --port 8765
 
 If you already created the optional `.venv` later in this README, `.\.venv\Scripts\python.exe console\server.py --port 8765` works too.
 
-Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the repository `.env` without exposing any key, and accepts only allow-listed examples, bundled synthetic case ids or caller-supplied claim JSON. It exposes no arbitrary shell endpoint. The deterministic core remains the authority; the console only displays its packets and launches the existing Omega commands.
+Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the repository `.env` without exposing any key, and accepts only allow-listed examples, bundled synthetic case ids or caller-supplied claim JSON. It exposes no arbitrary shell endpoint. The deterministic core remains the authority; the console only displays its packets and drives the existing Omega runtime and durable controller.
 
 | Page | What it shows |
 |---|---|
 | **Overview** | Runtime status, the old board's tactical shell and shortcuts into the live workflow. |
 | **Review console** | Choose an unseen example, a bundled synthetic case or paste custom claim JSON. Run either the deterministic preview (`POST /api/review`) or a live Omega tool-calling run (`POST /api/agent/run`, which invokes `npm run agent`). |
 | **Evidence packet** | The full structured packet: suggested status, scope, red-line codes, reasons, controlled policy hits, citation check and boundary. |
-| **Durable run** | Start a paused durable run, list runs, inspect the checkpoint and resume. Resume needs the same live model configuration as the CLI. |
+| **Durable run** | Start a live durable run in the background (or create a pre-paused checkpoint), watch its status, click **Pause** while it runs, inspect the stored checkpoint and **Resume**. The page can use an allow-listed example or the custom claim JSON pasted in the Review console. Live resume needs the same model configuration as the CLI. |
 | **Evidence room** | Checked-in Future AGI Observe trace, evaluation summary, live Omega check and the self-hosted trace screenshots. |
 
 ![EvidenceGate local live console overview](docs/evidence/live_console_overview.png)
@@ -250,6 +252,8 @@ Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the r
 The visual shell is a deliberate design choice, not a course-derived requirement. GitHub Markdown strips inline `<style>` and `<script>` blocks, so the README uses standard Markdown plus a screenshot; the full visual shell lives in [`console/index.html`](console/index.html) and must run behind the local Python bridge. Publishing only the HTML as a static page would leave the live API buttons inert.
 
 Browser-level verification of all five pages (navigation, deterministic run, packet rendering, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs).
+
+The Track 01 live pause path is verified separately in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json): a fresh claim `JUDGE-0101` starts on the Durable run page, is paused while the model is working, parks with six checkpoints and no final content, then resumes on the same run id and ends `succeeded` with a handover reflecting the fresh claim's bribery red-line facts (session `evidence-gate-JUDGE-0101`). The paused screen is [`docs/evidence/live_durable_pause/01_paused.png`](docs/evidence/live_durable_pause/01_paused.png); the reproducible check is [`console/verify_durable_live.mjs`](console/verify_durable_live.mjs).
 
 ## Future AGI integration
 

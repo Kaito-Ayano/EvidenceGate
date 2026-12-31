@@ -8,7 +8,7 @@ import {
 } from "@future-agi/omega-core";
 import { buildAgent, buildPrompt, resolveModel } from "./agent.ts";
 import { REPO_ROOT } from "./bridge.ts";
-import { parseReviewArgs, splitOptions } from "./cli_args.ts";
+import { claimDisplayId, parseReviewArgs, splitOptions } from "./cli_args.ts";
 
 const STORE_PATH = path.join(REPO_ROOT, "omega_agent", ".omega", "durable_runs.json");
 
@@ -91,14 +91,14 @@ async function main(): Promise<void> {
   if (command === "start") {
     const { options, rest: reviewArgs } = splitOptions(
       rest,
-      ["--claim-id", "--claim-file", "--claim-json", "--case-type", "--model"],
+      ["--model"],
       ["--paused"],
     );
     const input = parseReviewArgs(reviewArgs);
     const { controller, omegaAgent } = makeController(options.model as string | undefined);
     const runInput = {
       input: buildPrompt(input),
-      sessionId: `evidence-gate-${input.claim_id ?? "unseen"}`,
+      sessionId: `evidence-gate-${claimDisplayId(input)}`,
       metadata: {
         project: "EvidenceGate",
         claim_source_id: input.claim_id ?? null,
