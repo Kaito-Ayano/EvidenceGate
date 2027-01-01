@@ -240,7 +240,7 @@ Take the host off the network, preserve the data directory and logs, rotate the 
 
 ## 11. Verification checklist before go-live
 
-- [ ] `python -m unittest discover -s tests` passes (58 tests in v0.4.0).
+- [ ] `python -m unittest discover -s tests` passes (59 tests in v0.4.0).
 - [ ] `EVIDENCEGATE_ENV=production`, `EVIDENCEGATE_SECRET_KEY` set from a secret manager, `EVIDENCEGATE_DATA_DIR` outside the repository.
 - [ ] One enabled `reviewer`, one enabled `operator`, no shared accounts; passwords at least 12 characters, stored hashed.
 - [ ] Console bound to loopback behind TLS proxy; proxy preserves `Host`; `Secure` cookie observed in the browser.
