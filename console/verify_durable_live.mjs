@@ -15,6 +15,11 @@ import path from "node:path";
 
 const CDP_PORT = process.env.CDP_PORT || "9224";
 const CONSOLE_URL = process.env.CONSOLE_URL || "http://127.0.0.1:8765";
+const VERIFY_USER = process.env.CONSOLE_USERNAME || "";
+const VERIFY_PASSWORD = process.env.CONSOLE_PASSWORD || "";
+if (!VERIFY_USER || !VERIFY_PASSWORD) {
+  throw new Error("Set CONSOLE_USERNAME and CONSOLE_PASSWORD for an enabled operator account (run_durable) before running this live durable verification.");
+}
 const OUT_DIR = path.resolve(process.cwd(), "docs", "evidence", "live_durable_pause");
 mkdirSync(OUT_DIR, { recursive: true });
 
@@ -68,8 +73,23 @@ const claim = {
 const statusExpr = `document.querySelector('#durableDetail .status-banner .value')?.textContent.trim()`;
 const rawExpr = `document.querySelector('#durableDetail pre')?.textContent`;
 
-await send("Page.reload", { ignoreCache: true });
-await waitFor("page reloaded", `document.readyState === 'complete' && Boolean(document.querySelector('[data-page-target="durable"]'))`, 15000);
+await send("Page.enable");
+await send("Network.enable");
+await send("Network.clearBrowserCookies");
+await send("Page.navigate", { url: `${CONSOLE_URL}/?theme=light` });
+await waitFor("login gate", `document.readyState === 'complete' && document.querySelector('#authGate') && !document.querySelector('#authGate').classList.contains('hidden') && Boolean(document.querySelector('#authUsername'))`, 15000);
+await evaluate(`(() => {
+  const u = document.querySelector('#authUsername');
+  const p = document.querySelector('#authPassword');
+  u.value = ${JSON.stringify(VERIFY_USER)};
+  p.value = ${JSON.stringify(VERIFY_PASSWORD)};
+  u.dispatchEvent(new Event('input', { bubbles: true }));
+  p.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelector('#authSubmitBtn').click();
+  return true;
+})()`);
+await sleep(500);
+await waitFor("authenticated durable page ready", `document.readyState === 'complete' && document.querySelector('#authGate')?.classList.contains('hidden') && document.querySelectorAll('#caseSelect option').length === 20 && document.querySelector('.page.active')?.dataset.page === 'overview'`, 20000);
 await evaluate(`document.querySelector('[data-page-target="durable"]').click()`);
 await waitFor("durable page ready", `document.querySelector('.page.active')?.dataset.page === 'durable' && Boolean(document.querySelector('#startDurableBtn')) && !document.querySelector('#startDurableBtn').disabled`);
 await evaluate(`(() => {

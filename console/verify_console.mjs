@@ -14,10 +14,16 @@
  *   node console/verify_console.mjs
  */
 import { mkdirSync, writeFileSync } from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const CDP_PORT = process.env.CDP_PORT || "9224";
 const BASE_URL = process.env.CONSOLE_URL || "http://127.0.0.1:8765";
+const VERIFY_USER = process.env.CONSOLE_USERNAME || "";
+const VERIFY_PASSWORD = process.env.CONSOLE_PASSWORD || "";
+if (!VERIFY_USER || !VERIFY_PASSWORD) {
+  throw new Error("Set CONSOLE_USERNAME and CONSOLE_PASSWORD for an enabled reviewer account before running this browser verification.");
+}
 const OUT_DIR = path.resolve(process.cwd(), "docs", "evidence", "live_console_verify");
 mkdirSync(OUT_DIR, { recursive: true });
 
@@ -115,14 +121,51 @@ async function shot(name, focusSelector = null) {
 await send("Runtime.enable");
 await send("Page.enable");
 await send("Network.enable");
+await send("Network.clearBrowserCookies");
 await send("Page.bringToFront");
 await send("Page.navigate", { url: `${BASE_URL}/?theme=light` });
 await waitFor(
-  "initial boot and samples",
-  "document.readyState === 'complete' && document.querySelectorAll('#caseSelect option').length === 20 && (document.querySelector('#runtimeStatusList')?.textContent || '').toLowerCase().includes('model route')",
+  "login gate visible",
+  "document.readyState === 'complete' && document.querySelector('#authGate') && !document.querySelector('#authGate').classList.contains('hidden') && document.querySelector('#authUsername')",
+);
+await shot("00_login.png");
+await ev(`(() => {
+  const u = document.querySelector('#authUsername');
+  const p = document.querySelector('#authPassword');
+  u.value = ${JSON.stringify(VERIFY_USER)};
+  p.value = ${JSON.stringify(VERIFY_PASSWORD)};
+  u.dispatchEvent(new Event('input', { bubbles: true }));
+  p.dispatchEvent(new Event('input', { bubbles: true }));
+  document.querySelector('#authSubmitBtn').click();
+  return true;
+})()`);
+await new Promise((resolve) => setTimeout(resolve, 500));
+await waitFor(
+  "authenticated boot and samples",
+  "document.readyState === 'complete' && document.querySelector('#authGate')?.classList.contains('hidden') && document.querySelectorAll('#caseSelect option').length === 20 && (document.querySelector('#runtimeStatusList')?.textContent || '').toLowerCase().includes('model route')",
+  15000,
 );
 
 const checks = {};
+checks.auth = await ev(`(() => ({
+  loginGateWasVisible: true,
+  signedInChip: document.querySelector('#chipUser')?.innerText || '',
+  logoutVisible: Boolean(document.querySelector('#logoutBtn')?.classList.contains('visible')),
+}))()`);
+checks.security = {
+  unauthenticatedDecisionsStatus: (await fetch(`${BASE_URL}/api/decisions`)).status,
+  healthStatus: (await fetch(`${BASE_URL}/api/health`)).status,
+};
+const healthResponse = await fetch(`${BASE_URL}/api/health`);
+checks.security.hasNoSniff = healthResponse.headers.get("x-content-type-options") === "nosniff";
+checks.security.hasFrameDeny = healthResponse.headers.get("x-frame-options") === "DENY";
+checks.security.hasCsp = Boolean(healthResponse.headers.get("content-security-policy"));
+checks.security.hasRequestId = Boolean(healthResponse.headers.get("x-request-id"));
+const readyResponse = await fetch(`${BASE_URL}/api/ready`);
+const readyBody = await readyResponse.json();
+checks.security.readyStatus = readyResponse.status;
+checks.security.readyOk = Boolean(readyBody.ok);
+checks.security.readySanitised = Array.isArray(readyBody.checks) && readyBody.checks.every((item) => !("detail" in item)) && !("head_hash" in readyBody);
 checks.overview = await ev(`(() => ({
   title: document.title,
   activePage: document.querySelector('.page.active')?.dataset.page,
@@ -182,32 +225,32 @@ await waitFor("candidate packet result", "document.querySelector('#loopTitle')?.
 await click('[data-page-target="packet"]');
 await waitFor("decision panel form or record", "document.querySelector('.page.active')?.dataset.page === 'packet' && (document.querySelector('#decisionSelect') || document.querySelector('#decisionBody .decision-record'))");
 const decisionWasOpen = await ev("Boolean(document.querySelector('#decisionSelect'))");
-let decisionBefore = { selectValue: null, recordDisabled: null };
+let decisionBefore = { selectValue: null, recordDisabled: null, reviewerFieldReadOnly: null, reviewerFieldValue: null };
 if (decisionWasOpen) {
-  decisionBefore = await ev(`(() => ({
-    selectValue: document.querySelector('#decisionSelect')?.value,
-    recordDisabled: Boolean(document.querySelector('#decisionRecordBtn')?.disabled),
-  }))()`);
+  decisionBefore = await ev(`(() => {
+    const reviewerField = document.querySelector('#decisionReviewer');
+    return {
+      selectValue: document.querySelector('#decisionSelect')?.value,
+      recordDisabled: Boolean(document.querySelector('#decisionRecordBtn')?.disabled),
+      reviewerFieldReadOnly: Boolean(reviewerField && reviewerField.readOnly),
+      reviewerFieldValue: reviewerField ? reviewerField.value : null,
+    };
+  })()`);
   await shot("03a_packet_human_decision_form.png", "#decisionPanel");
   await ev(`(() => {
-    const reviewer = document.querySelector('#decisionReviewer');
     const note = document.querySelector('#decisionNote');
     const select = document.querySelector('#decisionSelect');
     if (select) {
       select.value = 'human_sign_off';
       select.dispatchEvent(new Event('change', { bubbles: true }));
     }
-    if (reviewer) {
-      reviewer.value = 'A. Reviewer (console verification)';
-      reviewer.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    if (note) note.value = 'Checked the frozen packet, citations and boundary in the local console.';
+    if (note) note.value = 'Checked the frozen packet, citations and boundary in the authenticated local console.';
     return true;
   })()`);
   await click("#decisionRecordBtn");
   await waitFor("human decision record rendered", "document.querySelector('#decisionBody .decision-record')");
 }
-checks.humanDecision = await ev(`(() => {
+checks.humanDecision = await ev(`(async () => {
   const record = document.querySelector('#decisionBody .decision-record');
   const ctxText = document.querySelector('#decisionBody')?.innerText || '';
   return {
@@ -215,18 +258,24 @@ checks.humanDecision = await ev(`(() => {
     formWasOpen: ${decisionWasOpen},
     selectValueBeforeChoice: ${JSON.stringify(decisionBefore.selectValue)},
     recordButtonDisabledBeforeChoice: ${decisionBefore.recordDisabled === null ? "null" : String(decisionBefore.recordDisabled)},
+    reviewerFieldReadOnly: ${decisionBefore.reviewerFieldReadOnly === null ? "null" : String(decisionBefore.reviewerFieldReadOnly)},
+    reviewerFieldValue: ${JSON.stringify(decisionBefore.reviewerFieldValue)},
     recorded: Boolean(record),
     recordText: record?.innerText || '',
     hasFrozenHash: /packet_sha256 [0-9a-f]{64}/.test(ctxText.toLowerCase()),
+    hasRecordHash: /record_hash [0-9a-f]{64}/.test(ctxText.toLowerCase()),
     hasNoSystemApproval: ctxText.toLowerCase().includes('system_approved: false'),
     hasNoGateChange: ctxText.toLowerCase().includes('gate_status_changed: false'),
     hasNoPosting: ctxText.toLowerCase().includes('posting executed: false'),
     apiRecords: null,
   };
 })()`);
-const decisionList = await (await fetch(`${BASE_URL}/api/decisions`)).json();
+const decisionList = await ev(`fetch('/api/decisions', { credentials: 'same-origin' }).then((r) => r.json())`);
 checks.humanDecision.apiRecordCount = Array.isArray(decisionList.records) ? decisionList.records.length : 0;
 checks.humanDecision.apiRecord = Array.isArray(decisionList.records) ? decisionList.records[0] : null;
+checks.humanDecision.ledger = decisionList.ledger || null;
+const ledgerCheck = await ev(`fetch('/api/ledger/verify', { credentials: 'same-origin' }).then((r) => r.json())`);
+checks.security.ledgerVerified = Boolean(ledgerCheck.verified);
 await shot("03b_packet_human_decision.png", "#decisionPanel");
 
 await click('[data-page-target="durable"]');
@@ -267,9 +316,12 @@ checks.theme = { themeAfterToggle };
 checks.problems = problems;
 checks.ok = problems.length === 0;
 
+const evidenceJson = JSON.stringify(checks, null, 2)
+  .replaceAll(os.hostname(), "local-workstation")
+  .replaceAll(os.hostname().toUpperCase(), "LOCAL-WORKSTATION");
 writeFileSync(
   path.join(process.cwd(), "docs", "evidence", "live_console_verification.json"),
-  `${JSON.stringify(checks, null, 2)}\n`,
+  `${evidenceJson}\n`,
   "utf8",
 );
 console.log(JSON.stringify({

@@ -2211,6 +2211,54 @@ html[data-theme="light"] .packet-footer { background: rgba(218,151,27,.1); color
 html[data-theme="light"] .decision-record { background: rgba(13,122,69,.06); border-color: rgba(13,122,69,.3); }
 html[data-theme="light"] .decision-record .decision-hash { background: #f0faf9; color: #143c41; }
 html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(13,122,69,.35); }
+html[data-theme="light"] .flow-node {
+  background: linear-gradient(180deg, rgba(255,255,255,.98), rgba(240,250,249,.96));
+  border-color: rgba(0,139,143,.28);
+  box-shadow: 0 8px 24px rgba(8,47,52,.06);
+}
+html[data-theme="light"] .flow-node.human { background: linear-gradient(180deg, #fffdf7, #fff7e6); border-color: rgba(142,93,0,.38); }
+html[data-theme="light"] .flow-node.trace { border-color: rgba(26,95,190,.32); }
+html[data-theme="light"] .flow-idx { background: #f0faf9; color: #008b8f; border-color: rgba(0,139,143,.45); }
+html[data-theme="light"] .flow-node.human .flow-idx { color: #8e5d00; border-color: rgba(142,93,0,.45); }
+html[data-theme="light"] .flow-node.trace .flow-idx { color: #1a5fbe; border-color: rgba(26,95,190,.45); }
+html[data-theme="light"] .node-k { color: #55777c; }
+html[data-theme="light"] .node-v { color: #082f34; }
+html[data-theme="light"] .node-d { color: #45666a; }
+html[data-theme="light"] .flow-status { color: #0d7a45; border-color: rgba(13,122,69,.32); background: rgba(13,122,69,.07); }
+html[data-theme="light"] .flow-node.human .flow-status { color: #8e5d00; border-color: rgba(142,93,0,.32); background: rgba(142,93,0,.07); }
+html[data-theme="light"] .flow-node.trace .flow-status { color: #1a5fbe; border-color: rgba(26,95,190,.3); background: rgba(26,95,190,.07); }
+html[data-theme="light"] .mini-btn { background: #ffffff; color: #284f54; border-color: rgba(3,116,119,.42); }
+html[data-theme="light"] .mini-btn:hover { color: #006f73; border-color: #008b8f; background: #f0faf9; }
+html[data-theme="light"] .mini-btn.amber { color: #8e5d00; border-color: rgba(142,93,0,.42); background: #fffaf0; }
+
+/* ---------- Production auth gate and signed-in identity ---------- */
+.auth-gate {
+  position: fixed; inset: 0; z-index: 4000; display: grid; place-items: center;
+  padding: 24px; background: rgba(2,7,9,.82); backdrop-filter: blur(9px);
+}
+.auth-gate.hidden { display: none; }
+html[data-theme="light"] .auth-gate { background: rgba(226,243,242,.88); }
+.auth-card {
+  width: min(430px, 94vw); border: 1px solid var(--line-strong); border-radius: 10px;
+  padding: 26px 26px 22px; background: var(--panel); box-shadow: 0 24px 80px rgba(0,0,0,.45);
+}
+html[data-theme="light"] .auth-card { background: #ffffff; box-shadow: 0 24px 70px rgba(8,47,52,.16); }
+.auth-card h2 { margin: 8px 0 6px; font-size: 24px; letter-spacing: -.02em; }
+.auth-card p { margin: 0 0 16px; color: var(--text-soft); font-size: 13px; line-height: 1.6; }
+.auth-field { display: block; margin-top: 12px; }
+.auth-field span { display: block; margin-bottom: 6px; font-family: var(--mono); font-size: 9.5px; text-transform: uppercase; letter-spacing: .1em; color: var(--text-dim); }
+.auth-field input {
+  width: 100%; border: 1px solid var(--line-strong); border-radius: 5px; padding: 11px 12px;
+  background: rgba(4,8,10,.5); color: var(--text); font-family: var(--sans); font-size: 14px;
+}
+html[data-theme="light"] .auth-field input { background: #f0faf9; color: #143c41; }
+.auth-card .btn { width: 100%; justify-content: center; margin-top: 16px; }
+.auth-error { margin-top: 12px; border-left: 3px solid var(--red); padding: 9px 11px; border-radius: 0 4px 4px 0; background: rgba(255,104,120,.08); color: var(--red); font-size: 12.5px; }
+.auth-foot { margin-top: 14px !important; margin-bottom: 0 !important; font-family: var(--mono); font-size: 10.5px !important; color: var(--text-dim) !important; }
+.auth-signout { display: none; }
+.auth-signout.visible { display: inline-flex; }
+.top-chip.user-chip { color: var(--text); }
+.top-chip.user-chip .role { color: var(--cyan-strong); font-family: var(--mono); font-size: 10px; letter-spacing: .06em; text-transform: uppercase; }
 
 @media (max-width: 1180px) {
   .console-grid, .durable-grid, .evidence-grid, .decision-grid { grid-template-columns: minmax(0, 1fr); }
@@ -2237,6 +2285,24 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
 </style>
 </head>
 <body>
+<div class="auth-gate hidden" id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <form class="auth-card" id="authForm" autocomplete="on">
+    <div class="eyebrow"><span class="line"></span> EvidenceGate console · secure sign-in</div>
+    <h2 id="authTitle">Sign in to review.</h2>
+    <p>Packets, evidence and the human-decision ledger are protected by session authentication and role-based access. Sign in with a reviewer account to record a decision.</p>
+    <label class="auth-field">
+      <span>Username</span>
+      <input id="authUsername" name="username" type="text" autocomplete="username" required autocapitalize="none" spellcheck="false">
+    </label>
+    <label class="auth-field">
+      <span>Password</span>
+      <input id="authPassword" name="password" type="password" autocomplete="current-password" required>
+    </label>
+    <div class="auth-error hidden" id="authError" role="alert"></div>
+    <button class="btn" id="authSubmitBtn" type="submit">Sign in</button>
+    <p class="auth-foot">Roles: viewer (read + deterministic preview) · operator (live agent + durable runs) · reviewer (records human decisions).</p>
+  </form>
+</div>
 <div class="app">
   <aside class="sidebar">
     <div class="brand">
@@ -2284,9 +2350,11 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       <div class="top-actions">
         <div class="top-chips">
           <span class="top-chip" id="chipModel"><span class="dot cyan"></span> loading runtime</span>
-          <span class="top-chip"><span class="dot"></span> localhost only</span>
+          <span class="top-chip"><span class="dot"></span> authenticated console</span>
           <span class="top-chip"><span class="dot cyan"></span> synthetic demo data</span>
+          <span class="top-chip user-chip" id="chipUser"><span class="dot cyan"></span> not signed in</span>
         </div>
+        <button class="theme-toggle auth-signout" id="logoutBtn" type="button">Sign out</button>
         <button class="theme-toggle" id="themeToggle" type="button" aria-pressed="false" aria-label="Switch to light mode">
           <span class="theme-icon" aria-hidden="true">
             <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.42 1.42M17.65 17.65l1.42 1.42M2 12h2M20 12h2M4.93 19.07l1.42-1.42M17.65 6.35l1.42-1.42"/></svg>
@@ -2581,7 +2649,11 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     customJson: "",
     useCustom: false,
     run: null,
+    user: null,
+    csrfToken: "",
+    permissions: [],
     decisionRecord: null,
+    decisionLoadError: "",
     decisionBusy: false,
     decisionLoadToken: 0,
     durableRuns: [],
@@ -2602,14 +2674,54 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     if (el) el.classList.toggle("hidden", Boolean(hidden));
   }
 
+  function roleCan(permission) {
+    return Array.isArray(state.permissions) && state.permissions.includes(permission);
+  }
+
+  function showAuthGate(message = "") {
+    const gate = $("#authGate");
+    if (gate) setHidden(gate, false);
+    const err = $("#authError");
+    if (err) {
+      if (message) { err.textContent = message; setHidden(err, false); }
+      else setHidden(err, true);
+    }
+    const username = $("#authUsername");
+    if (username && !username.value) setTimeout(() => username.focus(), 0);
+  }
+
+  function hideAuthGate() {
+    setHidden($("#authGate"), true);
+  }
+
+  function applySession(session) {
+    state.user = session.user || null;
+    state.csrfToken = session.csrf_token || "";
+    state.permissions = asArray(session.permissions);
+    const chip = $("#chipUser");
+    if (chip && state.user) {
+      chip.innerHTML = `<span class="dot cyan"></span> ${esc(state.user.display_name)} <span class="role">${esc(state.user.role)}</span>`;
+    }
+    const logout = $("#logoutBtn");
+    if (logout) logout.classList.toggle("visible", Boolean(state.user));
+    hideAuthGate();
+  }
+
   async function fetchJson(url, options = {}) {
-    const response = await fetch(url, options);
+    const method = String(options.method || "GET").toUpperCase();
+    const headers = Object.assign({}, options.headers || {});
+    if (method !== "GET" && method !== "HEAD" && state.csrfToken) headers["X-CSRF-Token"] = state.csrfToken;
+    const response = await fetch(url, Object.assign({ credentials: "same-origin" }, options, { headers }));
     let payload = null;
     try { payload = await response.json(); } catch (e) {}
     if (!response.ok || (payload && payload.ok === false)) {
+      const code = payload && payload.error && payload.error.code ? payload.error.code : "";
       const message = payload && payload.error && payload.error.message ? payload.error.message : `HTTP ${response.status}`;
       const error = new Error(message);
+      error.code = code;
+      error.status = response.status;
       error.payload = payload;
+      if (response.status === 401 && url !== "/api/auth/login") showAuthGate("Your session has ended. Sign in again to continue.");
       throw error;
     }
     return payload;
@@ -2621,6 +2733,58 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(body),
     });
+  }
+
+  async function checkSession() {
+    try {
+      const response = await fetch("/api/auth/me", { credentials: "same-origin" });
+      const session = await response.json();
+      if (session && session.authenticated) {
+        applySession(session);
+        return true;
+      }
+    } catch (e) {}
+    showAuthGate();
+    return false;
+  }
+
+  async function submitLogin(event) {
+    if (event) event.preventDefault();
+    const errorEl = $("#authError");
+    const btn = $("#authSubmitBtn");
+    if (errorEl) setHidden(errorEl, true);
+    const username = ($("#authUsername") && $("#authUsername").value || "").trim();
+    const password = ($("#authPassword") && $("#authPassword").value || "");
+    if (btn) { btn.disabled = true; btn.textContent = "Signing in…"; }
+    try {
+      const response = await fetch("/api/auth/login", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password }),
+      });
+      const payload = await response.json().catch(() => null);
+      if (!response.ok || !payload || !payload.ok) {
+        throw new Error(payload && payload.error && payload.error.message ? payload.error.message : `Sign-in failed (HTTP ${response.status}).`);
+      }
+      if (errorEl) setHidden(errorEl, true);
+      location.reload();
+    } catch (error) {
+      if (errorEl) { errorEl.textContent = error.message || String(error); setHidden(errorEl, false); }
+      if (btn) { btn.disabled = false; btn.textContent = "Sign in"; }
+      const passwordEl = $("#authPassword"); if (passwordEl) { passwordEl.value = ""; passwordEl.focus(); }
+    }
+  }
+
+  async function logout() {
+    try {
+      await fetch("/api/auth/logout", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "X-CSRF-Token": state.csrfToken },
+      });
+    } catch (e) {}
+    location.reload();
   }
 
   function saveLast() {
@@ -2688,9 +2852,13 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       if (list) {
         const f = state.status.future_agi || {};
         const omega = state.status.omega || {};
+        const authInfo = state.status.auth || {};
+        const ledger = state.status.decision_ledger || {};
         const rows = [
           ["model route", model.configured ? model.name : "echo / not configured", model.configured ? "good" : "off"],
           ["deterministic core", "read-only · no network", "good"],
+          ["access control", `${authInfo.mode || "local"} · session + RBAC`, "good"],
+          ["decision ledger", ledger.version ? `v${ledger.version} · ${ledger.integrity || "hash chain + HMAC"}` : "hash chain + HMAC", "good"],
           ["omega agent", omega.node_modules_present ? "node_modules ready" : "node_modules missing", omega.node_modules_present ? "good" : "off"],
           ["Future AGI keys", f.keys_configured ? "present (values hidden)" : "not set", f.keys_configured ? "good" : "off"],
           ["trace export (.env)", f.trace_export_enabled ? "enabled" : "off by default", f.trace_export_enabled ? "good" : "off"],
@@ -2988,14 +3156,20 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     }
     const record = state.decisionRecord;
     const status = ctx.suggested_status || (run.packet && run.packet.suggested_status) || "unknown";
+    if (sub) sub.textContent = record
+      ? "A named reviewer's decision is attached to this frozen packet. It is not a system approval and does not post an entry."
+      : decisionStatusCopy(status);
+    if (!record && state.decisionLoadError) {
+      if (pill) { pill.textContent = "ledger error"; pill.className = "pill red"; }
+      if (title) title.textContent = "Existing decision record could not be loaded.";
+      body.innerHTML = `<div class="callout red">${esc(state.decisionLoadError)} Reload the page and confirm the ledger before recording a new decision.</div>`;
+      return;
+    }
     if (pill) {
       pill.textContent = record ? "recorded" : status;
       pill.className = `pill ${record ? "green" : status === "human_review" ? "red" : status === "human_signoff_candidate" ? "green" : "amber"}`;
     }
     if (title) title.textContent = record ? "Human decision recorded. Gate unchanged." : "A person decides. The gate stays frozen.";
-    if (sub) sub.textContent = record
-      ? "A named reviewer's decision is attached to this frozen packet. It is not a system approval and does not post an entry."
-      : decisionStatusCopy(status);
     if (record) {
       body.innerHTML = `
         <div class="decision-record">
@@ -3003,13 +3177,16 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
             <span class="pill green">recorded</span>
             <span class="mono">${esc(record.reviewer || "reviewer")} · ${esc(record.recorded_at_utc || "")}</span>
             ${record.idempotent_replay ? '<span class="pill blue">idempotent replay</span>' : ""}
+            ${record.sequence ? `<span class="pill blue">ledger #${esc(String(record.sequence))}</span>` : ""}
           </div>
           <h3>${esc(record.decision_label || record.decision || "Decision")}</h3>
           <p>${esc(record.decision_note || "")}</p>
           ${record.note ? `<p><strong>Reviewer note:</strong> ${esc(record.note)}</p>` : ""}
           <div class="decision-hash">packet_sha256 ${esc(record.packet_sha256 || "")}</div>
+          ${record.record_hash ? `<div class="decision-hash">record_hash ${esc(record.record_hash)} · HMAC-SHA256 · key ${esc((record.integrity && record.integrity.key_id) || "—")}</div>` : ""}
           <div class="decision-flags">
             <span class="decision-flag">reviewer ${esc(record.reviewer || "—")}</span>
+            ${record.recorded_by_user ? `<span class="decision-flag">actor ${esc(record.recorded_by_user)} · ${esc(record.recorded_by_role || "—")}</span>` : ""}
             <span class="decision-flag">suggested status ${esc(record.suggested_status || "—")} · frozen</span>
             <span class="decision-flag ok">system_approved: false</span>
             <span class="decision-flag ok">gate_status_changed: false</span>
@@ -3019,6 +3196,11 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
         </div>`;
       return;
     }
+    if (!roleCan("record_decision")) {
+      const role = state.user ? state.user.role : "unknown";
+      body.innerHTML = '<div class="callout amber">' + esc(`Your role (${role}) can inspect this packet but cannot record a human decision. Sign in with a reviewer account to record sign-off.`) + '</div>';
+      return;
+    }
     const allowed = asArray(ctx.allowed_decisions);
     if (!allowed.length) {
       body.innerHTML = '<div class="callout amber">No human decision option is defined for this packet status.</div>';
@@ -3026,6 +3208,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     }
     const labels = ctx.decision_labels || {};
     const notes = ctx.decision_notes || {};
+    const signerName = state.user ? state.user.display_name : "";
     const packet = run.packet || {};
     const redlineText = asArray(packet.redline_codes).join(", ");
     const gapText = asArray(packet.evidence_gaps).join(", ");
@@ -3046,8 +3229,8 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
           </label>
           <div class="callout amber decision-candidate-note" id="decisionHint">Choose a decision to see what it records.</div>
           <label class="field">
-            <span class="field-label">Reviewer name or alias · required</span>
-            <input id="decisionReviewer" type="text" maxlength="120" autocomplete="off" placeholder="e.g. A. Reviewer (local synthetic demo)">
+            <span class="field-label">Reviewer · signed-in identity</span>
+            <input id="decisionReviewer" type="text" value="${esc(signerName)}" readonly aria-readonly="true">
           </label>
           <label class="field">
             <span class="field-label">Reviewer note · optional</span>
@@ -3086,9 +3269,10 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
 
   async function loadDecisionRecord() {
     const run = state.run;
-    if (!run || !run.packet) { state.decisionRecord = null; renderDecisionPanel(); return; }
+    if (!run || !run.packet) { state.decisionRecord = null; state.decisionLoadError = ""; renderDecisionPanel(); return; }
     state.decisionLoadToken += 1;
     const token = state.decisionLoadToken;
+    state.decisionLoadError = "";
     renderDecisionPanel();
     try {
       if (!run.decision_context) {
@@ -3103,6 +3287,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     } catch (error) {
       if (token !== state.decisionLoadToken) return;
       state.decisionRecord = null;
+      state.decisionLoadError = error && error.message ? error.message : String(error);
     }
     renderDecisionPanel();
   }
@@ -3141,6 +3326,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
         note: noteEl ? noteEl.value : "",
       });
       state.decisionRecord = result.record;
+      state.decisionLoadError = "";
       state.decisionBusy = false;
       renderDecisionPanel();
     } catch (error) {
@@ -3169,6 +3355,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       const result = await postJson("/api/agent/run", payload);
       state.run = result;
       state.decisionRecord = null;
+      state.decisionLoadError = "";
       state.decisionLoadToken += 1;
       state.selectedSample = payload.sample || state.selectedSample;
       saveLast();
@@ -3191,6 +3378,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       const result = await postJson("/api/review", payload);
       state.run = { ...result, final_answer: "" };
       state.decisionRecord = null;
+      state.decisionLoadError = "";
       state.decisionLoadToken += 1;
       if (payload.sample) state.selectedSample = payload.sample;
       saveLast();
@@ -3500,6 +3688,10 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
 
     const themeToggle = $("#themeToggle");
     if (themeToggle) themeToggle.addEventListener("click", toggleTheme);
+    const authForm = $("#authForm");
+    if (authForm) authForm.addEventListener("submit", submitLogin);
+    const logoutBtn = $("#logoutBtn");
+    if (logoutBtn) logoutBtn.addEventListener("click", logout);
 
     const caseSelect = $("#caseSelect");
     if (caseSelect) caseSelect.addEventListener("change", () => {
@@ -3545,6 +3737,8 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     restoreLast();
     bind();
     syncThemeLabel();
+    const authenticated = await checkSession();
+    if (!authenticated) return;
     const hashPage = (location.hash || "#overview").slice(1);
     showPage(PAGE_LABEL[hashPage] ? hashPage : "overview", false);
     await loadStatus();

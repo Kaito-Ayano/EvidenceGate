@@ -4,4 +4,4 @@
 from .core import BOUNDARY, CoreError, build_review_packet
 
 __all__ = ["BOUNDARY", "CoreError", "build_review_packet"]
-__version__ = "0.3.0"
+__version__ = "0.4.0"

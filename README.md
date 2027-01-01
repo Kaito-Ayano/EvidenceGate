@@ -64,7 +64,7 @@ The earlier QwenPaw plugin build has a separate read-only walkthrough at <https:
 - It is not a semantic-entailment checker: citation verification checks controlled existence, slot, applicability and evidence presence only. `semantic_entailment_verified` is always `false`.
 - It is not a fraud-detection score or fraud-risk model: red-line fixtures flag specific patterns for human review and do not claim fraud-detection performance.
 - It is not an ITGC testing tool, ERP connector or batch transaction-monitoring system: it does not inspect access logs, change tickets, interfaces, SOC reports, source code, population completeness, KYC/AML/sanctions data or credit-risk models.
-- It is not a production client-data product: DemoCo is synthetic, validation covers 15 hand-designed fixtures and there has been no real-user trial, so it makes no claims about real-world accuracy or audit assurance.
+- It is not a production client-data product: DemoCo is synthetic, validation covers 15 hand-designed fixtures and there has been no real-user trial, so it makes no claims about real-world accuracy or audit assurance. The v0.4.0 production hardening covers a **single-tenant, self-hosted** console with local accounts; it is not a multi-tenant SaaS or a qualified electronic-signature service (see [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md)).
 - It does not claim real-world accuracy; the evidence packet is a pre-audit aid.
 - It does not call a model inside the deterministic core, make network requests in the core, or write files from the core.
 - It does not substitute an accounting or auditing standard when the controlled library has no match. It returns `insufficient_basis`.
@@ -100,6 +100,10 @@ The Python core talks to no host framework. The Omega tool is a thin process bri
 ```text
 evidence-gate/
 ├── evidence_gate/
+│   ├── auth.py                 # local users, PBKDF2 passwords, RBAC, sessions, throttling, HMAC keys
+│   ├── audit_log.py            # append-only JSONL security events (no passwords or raw tokens)
+│   ├── human_decision.py       # v2 human-decision ledger: SHA-256 hash chain + HMAC, backup/restore
+│   ├── operations.py           # liveness and readiness reports
 │   ├── core.py                 # deterministic rules, retrieval, verification, packet builder
 │   ├── cli.py                  # review and eval commands
 │   ├── narration.py            # factual reviewer brief derived from packet fields
@@ -113,13 +117,15 @@ evidence-gate/
 │   ├── src/durable.ts          # file-backed durable start, pause, resume, status
 │   ├── src/durable_bridge.ts   # long-lived JSON-lines bridge for the local console
 │   └── src/smoke.ts            # keyless Omega smoke test
-├── console/                    # optional localhost live console (HTML + stdlib bridge)
-│   ├── index.html              # five-page operator console, no external assets
-│   └── server.py               # localhost-only API bridge; no key exposure
-├── tests/                      # Python regression tests
+├── console/                    # self-hosted operator console (HTML + stdlib bridge)
+│   ├── index.html              # five-page authenticated console, no external assets
+│   ├── server.py               # API bridge: login, RBAC, CSRF, security headers, health/readiness
+│   ├── ops.py                  # operator CLI: users, verify/migrate ledger, backup, restore, readiness
+│   └── verify_*.mjs            # CDP browser verification scripts (credentials via env)
+├── tests/                      # 59 Python regression and production-security tests
 ├── examples/                   # fresh claim JSON and a sample packet
 ├── reports/                    # evaluation and verification reports from this build
-├── docs/                       # course grounding, demo plan and verification screenshots
+├── docs/                       # course grounding, production runbook, threat model, demo plan and evidence
 ├── requirements-futureagi.txt  # optional Future AGI Python packages
 └── pyproject.toml
 ```
@@ -226,34 +232,61 @@ npm run durable -- resume --run-id <id>
 
 `start` accepts the same `--claim-id`, `--claim-file` and `--claim-json` arguments as `npm run agent`, and a new claim keeps its own session id (for example `evidence-gate-JUDGE-0101`). `start` without `--paused` dispatches immediately and needs a live model. Submitting paused, listing and checking status need no model key; resuming a real review needs the same `OMEGA_MODEL` setup as `npm run agent`. During a live run, `pause --run-id <id>` records an Omega pause request that is honoured at the next committed tool turn: it stops before the final handover, leaves the packet unfinished and keeps the journal on disk. `resume --run-id <id>` continues from that stored record. Issue the pause while the model is still working; a request that arrives after the last committed turn cannot abort finalisation, because Omega only cuts at a committed boundary. The stored input, metadata and checkpoints are on disk, not in the model's imagination.
 
-## Local live console (optional UI)
+## Self-hosted live console (production-hardened v0.4.0)
 
-EvidenceGate ships with a localhost-only operator console for the live demonstration. It keeps the tactical shell of the earlier QwenPaw board and supports light and dark themes, but the pages are no longer a static walkthrough: state, packet output, durable runs, evidence and human decision records are read from the local bridge and the existing EvidenceGate runtime.
+EvidenceGate ships with a self-hosted operator console. It keeps the tactical shell of the earlier QwenPaw board and supports light and dark themes, but the pages are not a static walkthrough: state, packet output, durable runs, evidence and human decisions come from the local bridge and the existing EvidenceGate runtime. Version 0.4.0 adds session authentication, role-based access control, CSRF protection, a tamper-evident human-decision ledger, backup/restore, health and readiness probes, and an operator CLI.
 
 ```powershell
 # from the repository root; the console uses the standard library only
+$env:EVIDENCEGATE_DATA_DIR = "D:\EvidenceGate\dev-data"
+python console\ops.py add-user --username dev.reviewer --display-name "Dev Reviewer" --role reviewer
 python console\server.py --port 8765
 ```
 
-If you already created the optional `.venv` later in this README, `.\.venv\Scripts\python.exe console\server.py --port 8765` works too.
+Open `http://127.0.0.1:8765/` and sign in. Development defaults to loopback only and may create a local `audit_signing.key` beside the ledger. For a production-style local trial with an explicit key, use the same environment variables as the console process for `ops.py` and `server.py`:
 
-Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the repository `.env` without exposing any key, and accepts only allow-listed examples, bundled synthetic case ids or caller-supplied claim JSON. It exposes no arbitrary shell endpoint. The deterministic core remains the authority; the console only displays its packets and drives the existing Omega runtime and durable controller.
+```powershell
+$env:EVIDENCEGATE_ENV = "production"
+$env:EVIDENCEGATE_DATA_DIR = "D:\EvidenceGate\dev-data"
+$env:EVIDENCEGATE_SECRET_KEY = "<at least 32 random bytes>"
+python console\server.py --host 127.0.0.1 --port 8765
+```
+
+Production requires `EVIDENCEGATE_SECRET_KEY`, forces `Secure` cookies and is intended to sit behind a TLS reverse proxy that preserves the original `Host` header. Non-loopback binding outside production is refused. The full deployment, backup, restore and incident procedures are in [`docs/production_runbook.md`](docs/production_runbook.md); the asset and threat analysis is in [`docs/threat_model.md`](docs/threat_model.md).
 
 | Page | What it shows |
 |---|---|
-| **Overview** | Runtime status, the old board's tactical shell and shortcuts into the live workflow. |
-| **Review console** | Choose an unseen example, a bundled synthetic case or paste custom claim JSON. Run either the deterministic preview (`POST /api/review`) or a live Omega tool-calling run (`POST /api/agent/run`, which invokes `npm run agent`). |
-| **Evidence packet** | The full structured packet: suggested status, scope, red-line codes, reasons, controlled policy hits, citation check and boundary. Below it, the **Human decision record** panel binds a named reviewer's explicit decision to the full packet SHA-256 (`POST /api/decisions/record`). No option is preselected; the record button stays disabled until the reviewer chooses a decision and enters a name or alias. Sign-off is offered only for `human_signoff_candidate`; the same decision by the same named reviewer replays idempotently, a different reviewer, a conflicting decision or a stale packet is rejected, and the gate status, auto-approve block and no-posting boundary never change. Records are stored locally in `omega_agent/.omega/human_decisions.json` and listed by `GET /api/decisions`. |
-| **Durable run** | Start a live durable run in the background (or create a pre-paused checkpoint), watch its status, click **Pause** while it runs, inspect the stored checkpoint and **Resume**. The page can use an allow-listed example or the custom claim JSON pasted in the Review console. Live resume needs the same model configuration as the CLI. |
+| **Overview** | Runtime status, the tactical shell and shortcuts into the live workflow. The top bar shows the authenticated user and role, with a sign-out control. |
+| **Review console** | Choose an unseen example, a bundled synthetic case or paste custom claim JSON. Run the deterministic preview (`POST /api/review`) or a live Omega tool-calling run (`POST /api/agent/run`, which invokes `npm run agent` and needs the `operator` role). Viewers and reviewers can run the deterministic preview only. |
+| **Evidence packet** | The full structured packet: suggested status, scope, red-line codes, reasons, controlled policy hits, citation check and boundary. Below it, the **Human decision record** panel is available only to a signed-in `reviewer`. The reviewer field is read-only and shows the session display name; the server ignores any client-supplied reviewer name. No decision is preselected and the record button stays disabled until an explicit choice is made. Only `human_signoff_candidate` accepts sign-off. Each record stores packet SHA-256, `recorded_by_user`, `recorded_by_role`, `sequence`, `previous_record_hash`, `record_hash` and an HMAC-SHA256 `integrity` tag, and never changes the gate status, system approval or posting flag. `GET /api/decisions` returns verified records plus ledger metadata; a tampered ledger fails closed with HTTP 503. |
+| **Durable run** | Start a live durable run in the background (or create a pre-paused checkpoint), watch its status, click **Pause** while it runs, inspect the stored checkpoint and **Resume**. Live agent and durable controls need the `operator` role and the same model configuration as the CLI. |
 | **Evidence room** | Checked-in Future AGI Observe trace, evaluation summary, live Omega check and the self-hosted trace screenshots. |
 
 ![EvidenceGate local live console overview](docs/evidence/live_console_overview.png)
 
-The visual shell is a deliberate design choice, not a course-derived requirement. GitHub Markdown strips inline `<style>` and `<script>` blocks, so the README uses standard Markdown plus a screenshot; the full visual shell lives in [`console/index.html`](console/index.html) and must run behind the local Python bridge. Publishing only the HTML as a static page would leave the live API buttons inert.
+The visual shell is a deliberate design choice, not a course-derived requirement. GitHub Markdown strips inline `<style>` and `<script>` blocks, so the README uses standard Markdown plus a screenshot; the full visual shell lives in [`console/index.html`](console/index.html) and must run behind the console server. Publishing only the HTML as a static page leaves the live API buttons inert.
 
-Browser-level verification of all five pages (navigation, deterministic run, packet rendering, human decision record, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs).
+### Roles and security controls
 
-The Track 01 live pause path is verified separately in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json): a fresh claim `JUDGE-0101` starts on the Durable run page, is paused while the model is working, parks with six checkpoints and no final content, then resumes on the same run id and ends `succeeded` with a handover reflecting the fresh claim's bribery red-line facts (session `evidence-gate-JUDGE-0101`). The paused screen is [`docs/evidence/live_durable_pause/01_paused.png`](docs/evidence/live_durable_pause/01_paused.png); the reproducible check is [`console/verify_durable_live.mjs`](console/verify_durable_live.mjs).
+| Role | Permissions | Typical holder |
+|---|---|---|
+| `viewer` | `read`, `review` (deterministic preview) | Read-only reviewer or observer |
+| `operator` | `read`, `review`, `run_agent`, `run_durable` | Model/durable run operator; **cannot** record a human decision |
+| `reviewer` | `read`, `review`, `record_decision` | Named human signer; **cannot** start live agent or durable runs |
+
+Local users live in `EVIDENCEGATE_DATA_DIR/users.json`; passwords are salted PBKDF2-HMAC-SHA256 hashes (600,000 iterations, minimum 12 characters). Sessions are random tokens stored only as SHA-256 digests in process memory (`HttpOnly`, `SameSite=Strict`, production `Secure`, default TTL 8 h); a password reset or disabled account invalidates existing sessions. Login failures are throttled (5 per 300 s by default) and written to `audit_events.jsonl` without passwords or raw tokens. Every authenticated POST requires the per-session `X-CSRF-Token` header and a same-origin `Origin`; security headers include CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `X-Request-Id`.
+
+Operator CLI (`python console\ops.py ...`): `add-user`, `set-password`, `list-users`, `disable-user`, `enable-user`, `verify-ledger`, `migrate-ledger`, `backup --out <empty-dir>`, `restore <backup-dir> --yes`, `readiness [--json]`. `GET /api/health` is a public liveness probe; `GET /api/ready` is a sanitised public readiness probe (200 ready / 503 not ready, no paths or counts); `ops.py readiness --json` gives the full diagnostic report.
+
+### Human-decision ledger v2
+
+The ledger at `EVIDENCEGATE_DATA_DIR/human_decisions.json` is a SHA-256 hash chain with an HMAC-SHA256 tag per record and a signed backup manifest. Reads verify the full chain before returning data; a record edit, re-hash without the key, naive truncation or wrong key makes `GET /api/decisions` and `GET /api/ready` return 503 instead of serving unverified data. Legacy v1 records report `legacy_unsigned` and require an explicit `ops.py migrate-ledger`; the migration preserves original timestamps and marks each migrated record with `migrated_from_v1_at_utc`. The control is **tamper-evident, not tamper-proof**: whole-file rollback against an external anchor and an attacker holding the HMAC key are explicitly out of scope, and HMAC is symmetric integrity rather than a qualified electronic signature. See the threat model for details.
+
+Browser-level verification of all five pages (login gate, authenticated navigation, deterministic run, packet rendering, read-only reviewer field, explicit decision choice, signed decision record, ledger verification, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs); it requires `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for an enabled reviewer account.
+
+The Track 01 live pause path was verified separately in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json) during the competition build: a fresh claim `JUDGE-0101` starts on the Durable run page, is paused while the model is working, parks with six checkpoints and no final content, then resumes on the same run id and ends `succeeded` with a handover reflecting the fresh claim's bribery red-line facts (session `evidence-gate-JUDGE-0101`). The paused screen is [`docs/evidence/live_durable_pause/01_paused.png`](docs/evidence/live_durable_pause/01_paused.png). The reproducible check is [`console/verify_durable_live.mjs`](console/verify_durable_live.mjs), updated for the login gate and requiring `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for an enabled `operator` account plus a configured live model; it was not re-run during the v0.4.0 hardening because the recorded result predates the auth layer.
+
+The production runbook also documents deployment behind a TLS reverse proxy, key custody, backup/restore and incident response.
 
 ## Future AGI integration
 
@@ -334,7 +367,9 @@ There is no answer key in the packet path. The core does not read `expected_stat
 
 | Check | Result |
 | --- | --- |
-| Python unit tests | 40 passed (including 8 human decision binding/API tests) |
+| Python unit tests | 59 passed (including 19 production-security tests: auth/RBAC, login throttling, ledger hash chain/HMAC, legacy migration, backup/restore and fail-closed HTTP readiness) |
+| Authenticated browser verification | passed on 2027-01-01 with a reviewer account: login gate shown first, unauthenticated `/api/decisions` returns 401, security headers present, reviewer field read-only, explicit choice required, signed record has `record_hash` + `HMAC-SHA256`, ledger verifies; report in `docs/evidence/live_console_verification.json` |
+| Operator CLI smoke test | passed: `add-user`, `list-users`, `verify-ledger`, `backup`, `restore --yes`, `readiness --json` against an isolated verification data directory |
 | Bundled synthetic gold cases | 15, all passed |
 | Unseen-input examples | 5, all passed through intended statuses |
 | Local contract evaluation | 20/20 passed |

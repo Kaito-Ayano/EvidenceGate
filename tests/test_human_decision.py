@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import json
+import os
 import sys
 import tempfile
 import threading
@@ -14,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from evidence_gate import core, human_decision  # noqa: E402
+from evidence_gate import auth, core, human_decision  # noqa: E402
 from console import server as console_server  # noqa: E402
 
 
@@ -126,6 +127,19 @@ class HumanDecisionTests(unittest.TestCase):
         self.assertEqual(len(human_decision.list_human_decisions(self.store)), 2)
 
     def test_http_record_and_list_endpoints(self) -> None:
+        env_patch = mock.patch.dict(
+            os.environ,
+            {
+                "EVIDENCEGATE_DATA_DIR": self.tmp.name,
+                "EVIDENCEGATE_ENV": "development",
+                "EVIDENCEGATE_SECRET_KEY": "",
+            },
+        )
+        env_patch.start()
+        self.addCleanup(env_patch.stop)
+        auth.SESSIONS.reset()
+        self.addCleanup(auth.SESSIONS.reset)
+        auth.add_user("http.reviewer", "HTTP Reviewer", "reviewer", "correct-horse-battery-staple")
         with mock.patch.object(human_decision, "DEFAULT_STORE_PATH", self.store):
             httpd = ThreadingHTTPServer(("127.0.0.1", 0), console_server.ConsoleHandler)
             thread = threading.Thread(target=httpd.serve_forever, daemon=True)
@@ -133,33 +147,57 @@ class HumanDecisionTests(unittest.TestCase):
             self.addCleanup(httpd.server_close)
             self.addCleanup(httpd.shutdown)
             base = f"http://127.0.0.1:{httpd.server_address[1]}"
+            login_req = urllib.request.Request(
+                base + "/api/auth/login",
+                data=json.dumps({"username": "http.reviewer", "password": "correct-horse-battery-staple"}).encode("utf-8"),
+                headers={"Content-Type": "application/json"},
+                method="POST",
+            )
+            with urllib.request.urlopen(login_req, timeout=5) as response:
+                login = json.loads(response.read().decode("utf-8"))
+                cookie = response.headers.get("Set-Cookie", "").split(";", 1)[0]
+            self.assertTrue(login["authenticated"])
+            headers = {
+                "Content-Type": "application/json",
+                "Cookie": cookie,
+                "X-CSRF-Token": login["csrf_token"],
+            }
             payload = {
                 "packet": self.candidate,
                 "packet_hash": human_decision.packet_sha256(self.candidate),
                 "decision": "human_sign_off",
-                "reviewer": "HTTP Reviewer",
+                # The client-supplied value is ignored in favour of the session identity.
+                "reviewer": "Spoofed Name",
                 "note": "Recorded from the real local console API.",
             }
             req = urllib.request.Request(
                 base + "/api/decisions/record",
                 data=json.dumps(payload).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers=headers,
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=5) as response:
                 body = json.loads(response.read().decode("utf-8"))
             self.assertTrue(body["ok"])
             self.assertEqual(body["record"]["reviewer"], "HTTP Reviewer")
-            with urllib.request.urlopen(base + "/api/decisions", timeout=5) as response:
+            self.assertEqual(body["record"]["recorded_by_user"], "http.reviewer")
+            self.assertEqual(body["record"]["recorded_by_role"], "reviewer")
+            self.assertEqual(body["record"]["sequence"], 1)
+            self.assertTrue(body["record"]["record_hash"])
+            self.assertEqual(body["record"]["integrity"]["algorithm"], "HMAC-SHA256")
+            list_req = urllib.request.Request(base + "/api/decisions", headers={"Cookie": cookie})
+            with urllib.request.urlopen(list_req, timeout=5) as response:
                 listed = json.loads(response.read().decode("utf-8"))
             self.assertEqual(len(listed["records"]), 1)
             self.assertEqual(listed["records"][0]["decision"], "human_sign_off")
+            self.assertTrue(listed["ledger"]["verified"])
+            self.assertEqual(listed["ledger"]["records"], 1)
 
             conflict = dict(payload, decision="decline_posting")
             req2 = urllib.request.Request(
                 base + "/api/decisions/record",
                 data=json.dumps(conflict).encode("utf-8"),
-                headers={"Content-Type": "application/json"},
+                headers=headers,
                 method="POST",
             )
             with self.assertRaises(urllib.error.HTTPError) as ctx:

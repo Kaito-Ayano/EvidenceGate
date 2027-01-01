@@ -1,25 +1,42 @@
 {
+  "auth": {
+    "loginGateWasVisible": true,
+    "signedInChip": "A. REVIEWER\nREVIEWER",
+    "logoutVisible": true
+  },
+  "security": {
+    "unauthenticatedDecisionsStatus": 401,
+    "healthStatus": 200,
+    "hasNoSniff": true,
+    "hasFrameDeny": true,
+    "hasCsp": true,
+    "hasRequestId": true,
+    "readyStatus": 200,
+    "readyOk": true,
+    "readySanitised": true,
+    "ledgerVerified": true
+  },
   "overview": {
     "title": "EvidenceGate — Live Console",
     "activePage": "overview",
     "crumb": "overview",
     "optionCount": 20,
     "modelChip": "LIVE MODEL · DEEPSEEK-V4-PRO",
-    "runtimeRows": 6,
+    "runtimeRows": 8,
     "brandSub": "live console"
   },
   "consoleBeforeRun": {
     "activePage": "console",
-    "loopTitle": "EXP-0002 · Primary database server cluster — data centre expansion",
-    "samplePreviewChars": 167,
+    "loopTitle": "No run yet",
+    "samplePreviewChars": 709,
     "customToggle": true,
     "runButtons": 2
   },
   "consoleAfterRun": {
-    "loopTitle": "EXP-0002 · Primary database server cluster — data centre expansion",
+    "loopTitle": "JUDGE-0004 · Unseen sales agent commission — overseas distributor",
     "loopMode": "DETERMINISTIC PREVIEW",
     "loopMeta": "Deterministic core returned a packet in 6 ms. No model was called; this is a preview, not evidence of an Omega agent run.",
-    "packetSummary": "SUGGESTED STATUS\nHUMAN_SIGNOFF_CANDIDATE\nSCOPE\nin_scope\nRED LINE\nfalse\nEVIDENCE GAPS\nnone\nAUTO-APPROVE BLOCKED\ntrue\nHUMAN DECISION REQUIRED\ntrue\nCONTROLLED SOURCES\nIAS 16, ISA 500, DC-ASSET-01\nREASONS\nnone recorded",
+    "packetSummary": "SUGGESTED STATUS\nHUMAN_REVIEW\nSCOPE\nin_scope\nRED LINE\nTRUE · BRIBERY_OR_KICKBACK\nEVIDENCE GAPS\nnone\nAUTO-APPROVE BLOCKED\ntrue\nHUMAN DECISION REQUIRED\ntrue\nCONTROLLED SOURCES\nDC-GIFT-01, DC-REDLINE-01\nREASONS\nRED_LINE",
     "loopSteps": 3,
     "runErrorHidden": true
   },
@@ -34,17 +51,22 @@
     "formWasOpen": true,
     "selectValueBeforeChoice": "",
     "recordButtonDisabledBeforeChoice": true,
+    "reviewerFieldReadOnly": true,
+    "reviewerFieldValue": "A. Reviewer",
     "recorded": true,
-    "recordText": "RECORDED\nA. Reviewer (console verification) · 2027-01-01T10:05:31.102323+00:00\nRecord qualified human sign-off\n\nA qualified human records sign-off of the candidate routing after reviewing this frozen packet. The gate is not system-approved and no entry is posted.\n\nReviewer note: Checked the frozen packet, citations and boundary in the local console.\n\npacket_sha256 7f5ab913ee424367c65713b8a00ba16ff8d5f3163d51638e9b1d041fdc271a22\nREVIEWER A. REVIEWER (CONSOLE VERIFICATION)\nSUGGESTED STATUS HUMAN_SIGNOFF_CANDIDATE · FROZEN\nSYSTEM_APPROVED: FALSE\nGATE_STATUS_CHANGED: FALSE\nPOSTING EXECUTED: FALSE\nRAW DECISION RECORD",
+    "recordText": "RECORDED\nA. Reviewer · 2027-01-01T10:30:18.876519+00:00\nLEDGER #1\nRecord qualified human sign-off\n\nA qualified human records sign-off of the candidate routing after reviewing this frozen packet. The gate is not system-approved and no entry is posted.\n\nReviewer note: Checked the frozen packet, citations and boundary in the authenticated local console.\n\npacket_sha256 7f5ab913ee424367c65713b8a00ba16ff8d5f3163d51638e9b1d041fdc271a22\nrecord_hash bdfa7799f4cf8ebbbac46db8b9d141f5a12a920f1f96a8a6c965a7fdf4e7367f · HMAC-SHA256 · key f4bbc06d737b\nREVIEWER A. REVIEWER\nACTOR A.REVIEWER · REVIEWER\nSUGGESTED STATUS HUMAN_SIGNOFF_CANDIDATE · FROZEN\nSYSTEM_APPROVED: FALSE\nGATE_STATUS_CHANGED: FALSE\nPOSTING EXECUTED: FALSE\nRAW DECISION RECORD",
     "hasFrozenHash": true,
+    "hasRecordHash": true,
     "hasNoSystemApproval": true,
     "hasNoGateChange": true,
     "hasNoPosting": true,
     "apiRecords": null,
     "apiRecordCount": 1,
     "apiRecord": {
-      "record_version": "1.0",
+      "record_version": "2.0",
       "record_type": "EvidenceGate live console human decision record",
+      "sequence": 1,
+      "previous_record_hash": "0000000000000000000000000000000000000000000000000000000000000000",
       "packet_sha256": "7f5ab913ee424367c65713b8a00ba16ff8d5f3163d51638e9b1d041fdc271a22",
       "claim_id": "EXP-0002",
       "title": "Primary database server cluster — data centre expansion",
@@ -52,14 +74,31 @@
       "decision": "human_sign_off",
       "decision_label": "Record qualified human sign-off",
       "decision_note": "A qualified human records sign-off of the candidate routing after reviewing this frozen packet. The gate is not system-approved and no entry is posted.",
-      "reviewer": "A. Reviewer (console verification)",
-      "note": "Checked the frozen packet, citations and boundary in the local console.",
-      "recorded_at_utc": "2027-01-01T10:05:31.102323+00:00",
+      "reviewer": "A. Reviewer",
+      "recorded_by_user": "a.reviewer",
+      "recorded_by_role": "reviewer",
+      "note": "Checked the frozen packet, citations and boundary in the authenticated local console.",
+      "recorded_at_utc": "2027-01-01T10:30:18.876519+00:00",
       "auto_approve_blocked": true,
       "human_decision_required": true,
       "system_approved": false,
       "gate_status_changed": false,
-      "record_note": "This is a named human's local decision record. It does not change the frozen gate status, does not auto-approve the claim, and does not post an accounting entry."
+      "record_note": "This is a named human's local decision record. It does not change the frozen gate status, does not auto-approve the claim, and does not post an accounting entry.",
+      "record_hash": "bdfa7799f4cf8ebbbac46db8b9d141f5a12a920f1f96a8a6c965a7fdf4e7367f",
+      "integrity": {
+        "algorithm": "HMAC-SHA256",
+        "key_id": "f4bbc06d737b",
+        "signature": "50c62f09b056dba63796b95cd25b73a353d53f3ca983aae295d2332695d60064"
+      }
+    },
+    "ledger": {
+      "verified": true,
+      "version": "2.0",
+      "records": 1,
+      "last_sequence": 1,
+      "head_hash": "bdfa7799f4cf8ebbbac46db8b9d141f5a12a920f1f96a8a6c965a7fdf4e7367f",
+      "key_id": "f4bbc06d737b",
+      "algorithm": "SHA-256 chain + HMAC-SHA256"
     }
   },
   "durableBeforeInspect": {

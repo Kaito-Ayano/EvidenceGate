@@ -17,15 +17,18 @@ from __future__ import annotations
 
 import argparse
 import atexit
+import hmac
 import json
 import os
 import re
+import secrets
 import shutil
 import subprocess
 import sys
 import threading
 import time
 from http import HTTPStatus
+from http.cookies import CookieError, SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
@@ -35,7 +38,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from evidence_gate import core, human_decision  # noqa: E402
+from evidence_gate import __version__, audit_log, auth, core, human_decision, operations  # noqa: E402
 from evidence_gate.cli import load_claim_file, load_claim_json  # noqa: E402
 from evidence_gate.env import load_project_env  # noqa: E402
 
@@ -61,11 +64,18 @@ SUBPROCESS_TIMEOUT_SECONDS = 300
 
 
 class ApiError(Exception):
-    def __init__(self, status: int, message: str, code: str = "API_ERROR") -> None:
+    def __init__(
+        self,
+        status: int,
+        message: str,
+        code: str = "API_ERROR",
+        headers: list[tuple[str, str]] | None = None,
+    ) -> None:
         super().__init__(message)
         self.status = status
         self.message = message
         self.code = code
+        self.headers = headers or []
 
 
 def npm_executable() -> str:
@@ -232,7 +242,16 @@ def runtime_status() -> dict[str, Any]:
     return {
         "ok": True,
         "runtime": "local_console",
+        "version": __version__,
         "synthetic_only": True,
+        "auth": {
+            "enabled": True,
+            "mode": auth.env_mode(),
+            "production": auth.is_production(),
+            "roles": list(auth.ROLES),
+            "session_ttl_seconds": auth.session_ttl_seconds(),
+            "cookie_secure": auth.cookie_secure(),
+        },
         "model": {"configured": bool(model), "name": model or "echo / not configured"},
         "future_agi": {
             "keys_configured": bool(os.environ.get("FI_API_KEY") and os.environ.get("FI_SECRET_KEY")),
@@ -244,7 +263,11 @@ def runtime_status() -> dict[str, Any]:
         },
         "core": {"deterministic": True, "network": False, "writes": False},
         "durable_store": "omega_agent/.omega/durable_runs.json",
-        "decision_store": "omega_agent/.omega/human_decisions.json",
+        "decision_store": "human_decisions.json (EVIDENCEGATE_DATA_DIR)",
+        "decision_ledger": {
+            "version": human_decision.LEDGER_VERSION,
+            "integrity": "SHA-256 hash chain + HMAC-SHA256",
+        },
         "decision_layer": {"human_only": True, "system_approved": False, "gate_status_changed": False},
         "python": Path(sys.executable).name,
     }
@@ -568,32 +591,162 @@ def durable_command(payload: dict[str, Any]) -> dict[str, Any]:
     raise ApiError(HTTPStatus.BAD_REQUEST, "Unknown durable action.", "INVALID_ACTION")
 
 
+CSP_POLICY = (
+    "default-src 'self'; "
+    "script-src 'self' 'unsafe-inline'; "
+    "style-src 'self' 'unsafe-inline'; "
+    "img-src 'self' data:; "
+    "connect-src 'self'; "
+    "font-src 'self' data:; "
+    "object-src 'none'; "
+    "base-uri 'none'; "
+    "frame-ancestors 'none'; "
+    "form-action 'self'"
+)
+
+
+def _session_cookie_header(token: str, max_age: int) -> str:
+    parts = [
+        f"{auth.COOKIE_NAME}={token}",
+        "Path=/",
+        "HttpOnly",
+        "SameSite=Strict",
+        f"Max-Age={max_age}",
+    ]
+    if auth.cookie_secure():
+        parts.append("Secure")
+    return "; ".join(parts)
+
+
+def _loopback_host(host: str) -> bool:
+    return str(host or "").strip().lower() in {"127.0.0.1", "localhost", "::1"}
+
+
 class ConsoleHandler(BaseHTTPRequestHandler):
-    server_version = "EvidenceGateConsole/1.0"
+    server_version = f"EvidenceGateConsole/{__version__}"
+    protocol_version = "HTTP/1.1"
 
     def log_message(self, fmt: str, *args: Any) -> None:
         # Keep terminal output compact; only log failures and mutating API calls.
         if str(args[1] if len(args) > 1 else "")[:1] in {"4", "5"}:
             super().log_message(fmt, *args)
 
-    def send_json(self, status: int, payload: dict[str, Any]) -> None:
-        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    # -- response helpers ---------------------------------------------------
+    def _begin_request(self) -> None:
+        self.request_id = secrets.token_hex(8)
+
+    def _start_response(
+        self,
+        status: int,
+        content_type: str,
+        length: int,
+        extra_headers: list[tuple[str, str]] | None = None,
+    ) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", "application/json; charset=utf-8")
-        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(length))
         self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        self.send_header("Permissions-Policy", "camera=(), microphone=(), geolocation=()")
+        self.send_header("Content-Security-Policy", CSP_POLICY)
+        self.send_header("X-Request-Id", self.request_id)
+        for key, value in extra_headers or []:
+            self.send_header(key, value)
         self.end_headers()
+
+    def send_json(
+        self,
+        status: int,
+        payload: dict[str, Any],
+        extra_headers: list[tuple[str, str]] | None = None,
+    ) -> None:
+        data = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+        self._start_response(status, "application/json; charset=utf-8", len(data), extra_headers)
         self.wfile.write(data)
 
     def send_bytes(self, status: int, data: bytes, content_type: str) -> None:
-        self.send_response(status)
-        self.send_header("Content-Type", content_type)
-        self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-store")
-        self.end_headers()
+        self._start_response(status, content_type, len(data))
         self.wfile.write(data)
 
+    def _send_api_error(self, exc: ApiError) -> None:
+        # An error can be raised before the request body is consumed (bad
+        # Origin, oversized body). Close the HTTP/1.1 connection so unread
+        # bytes can never be parsed as the next request.
+        self.close_connection = True
+        headers = list(exc.headers or []) + [("Connection", "close")]
+        self.send_json(
+            exc.status,
+            {"ok": False, "error": {"code": exc.code, "message": exc.message}, "request_id": self.request_id},
+            extra_headers=headers,
+        )
+
+    # -- auth helpers -------------------------------------------------------
+    def _client_ip(self) -> str:
+        return str(self.client_address[0]) if self.client_address else "unknown"
+
+    def _session_token(self) -> str | None:
+        raw = self.headers.get("Cookie", "")
+        if not raw:
+            return None
+        cookie = SimpleCookie()
+        try:
+            cookie.load(raw)
+        except CookieError:
+            return None
+        morsel = cookie.get(auth.COOKIE_NAME)
+        return morsel.value if morsel is not None else None
+
+    def _session_info(self) -> dict[str, Any] | None:
+        return auth.SESSIONS.resolve_session(self._session_token())
+
+    def _require_session(self) -> dict[str, Any]:
+        info = self._session_info()
+        if not info:
+            raise ApiError(HTTPStatus.UNAUTHORIZED, "Sign in is required.", "AUTH_REQUIRED")
+        return info
+
+    def _require_user(self, permission: str) -> dict[str, Any]:
+        info = self._require_session()
+        user = info["user"]
+        if not auth.role_can(user["role"], permission):
+            audit_log.append_event(
+                "access_denied",
+                username=user["username"],
+                role=user["role"],
+                permission=permission,
+                path=unquote(urlparse(self.path).path),
+                request_id=self.request_id,
+            )
+            raise ApiError(
+                HTTPStatus.FORBIDDEN,
+                f"Role {user['role']!r} lacks permission {permission!r}.",
+                "FORBIDDEN",
+            )
+        return info
+
+    def _require_csrf(self, info: dict[str, Any]) -> None:
+        supplied = self.headers.get("X-CSRF-Token") or ""
+        expected = str(info.get("csrf_token") or "")
+        if not supplied or not expected or not hmac.compare_digest(supplied, expected):
+            raise ApiError(HTTPStatus.FORBIDDEN, "CSRF token is missing or invalid.", "CSRF_INVALID")
+
+    def _origin_allowed(self) -> bool:
+        origin = self.headers.get("Origin")
+        if origin is None:
+            # Non-browser clients (CLI/tests) do not send Origin; CSRF tokens
+            # still gate every authenticated POST.
+            return True
+        if origin == "null":
+            return False
+        parsed = urlparse(origin)
+        host = (self.headers.get("Host") or "").strip().lower()
+        return bool(parsed.netloc) and parsed.netloc.lower() == host
+
+    # -- HTTP routes --------------------------------------------------------
     def do_GET(self) -> None:  # noqa: N802
+        self._begin_request()
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         try:
@@ -602,7 +755,33 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                     raise ApiError(HTTPStatus.NOT_FOUND, "Console page not found.", "NO_INDEX")
                 self.send_bytes(HTTPStatus.OK, INDEX_PATH.read_bytes(), "text/html; charset=utf-8")
                 return
+            if path == "/api/health":
+                self.send_json(HTTPStatus.OK, operations.health_payload())
+                return
+            if path == "/api/ready":
+                report = operations.public_readiness_report()
+                self.send_json(HTTPStatus.OK if report.get("ok") else HTTPStatus.SERVICE_UNAVAILABLE, report)
+                return
+            if path == "/api/auth/me":
+                info = self._session_info()
+                if not info:
+                    self.send_json(HTTPStatus.OK, {"ok": True, "authenticated": False, "auth_required": True})
+                    return
+                user = info["user"]
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ok": True,
+                        "authenticated": True,
+                        "user": user,
+                        "csrf_token": info["csrf_token"],
+                        "permissions": sorted(auth.ROLE_PERMISSIONS.get(user["role"], frozenset())),
+                        "expires_at": info["expires_at"],
+                    },
+                )
+                return
             if path.startswith("/evidence/"):
+                self._require_user("read")
                 name = Path(path.split("/", 2)[2]).name
                 candidate = EVIDENCE_DIR / name
                 if name not in {"observe_trace_list.png", "observe_trace_parent.png", "observe_trace_child.png"} or not candidate.is_file():
@@ -612,39 +791,131 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 self.send_bytes(HTTPStatus.OK, candidate.read_bytes(), ctype)
                 return
             if path == "/api/status":
+                self._require_user("read")
                 self.send_json(HTTPStatus.OK, runtime_status())
                 return
             if path == "/api/cases":
+                self._require_user("read")
                 self.send_json(HTTPStatus.OK, public_case_list())
                 return
             if path == "/api/evidence":
+                self._require_user("read")
                 self.send_json(HTTPStatus.OK, evidence_summary())
                 return
             if path == "/api/decisions":
-                records = human_decision.list_human_decisions()
+                self._require_user("read")
+                report = human_decision.verify_decision_store()
+                if not report.get("ok"):
+                    raise ApiError(
+                        HTTPStatus.SERVICE_UNAVAILABLE,
+                        "Human-decision ledger integrity check failed: " + "; ".join(report.get("errors") or []),
+                        "LEDGER_INTEGRITY_FAILED",
+                    )
+                records = human_decision.list_human_decisions(verify=False)
                 self.send_json(
                     HTTPStatus.OK,
                     {
                         "ok": True,
-                        "store": "omega_agent/.omega/human_decisions.json",
+                        "store": "human_decisions.json (EVIDENCEGATE_DATA_DIR)",
+                        "ledger": {
+                            "verified": True,
+                            "version": report.get("ledger_version"),
+                            "records": report.get("records", 0),
+                            "last_sequence": report.get("last_sequence", 0),
+                            "head_hash": report.get("head_hash"),
+                            "key_id": report.get("key_id"),
+                            "algorithm": "SHA-256 chain + HMAC-SHA256",
+                        },
                         "records": list(reversed(records[-100:])),
                     },
                 )
                 return
+            if path == "/api/ledger/verify":
+                self._require_user("read")
+                report = human_decision.verify_decision_store()
+                self.send_json(HTTPStatus.OK, {"ok": True, "verified": bool(report.get("ok")), "verification": report})
+                return
             raise ApiError(HTTPStatus.NOT_FOUND, "Route not found.", "NOT_FOUND")
         except ApiError as exc:
-            self.send_json(exc.status, {"ok": False, "error": {"code": exc.code, "message": exc.message}})
-        except Exception as exc:  # noqa: BLE001 - local console boundary
-            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": {"code": "INTERNAL_ERROR", "message": str(exc)}})
+            self._send_api_error(exc)
+        except human_decision.DecisionError as exc:
+            status = HTTPStatus.SERVICE_UNAVAILABLE if exc.code in {"LEDGER_INTEGRITY_FAILED", "STORE_UNREADABLE", "STORE_INVALID"} else exc.status
+            self._send_api_error(ApiError(status, exc.message, exc.code))
+        except Exception as exc:  # noqa: BLE001 - console boundary
+            audit_log.append_event("internal_error", method="GET", path=path, error_type=type(exc).__name__)
+            self._send_api_error(ApiError(HTTPStatus.INTERNAL_SERVER_ERROR, "Internal server error.", "INTERNAL_ERROR"))
+
+    def _handle_login(self, payload: dict[str, Any]) -> None:
+        username = str(payload.get("username") or "").strip().lower()[:64]
+        password = payload.get("password")
+        if not isinstance(password, str) or not password or len(password) > auth.MAX_PASSWORD_LENGTH:
+            raise ApiError(HTTPStatus.UNAUTHORIZED, "Invalid username or password.", "INVALID_CREDENTIALS")
+        rate_key = f"{self._client_ip()}|{username}"
+        retry_after = auth.SESSIONS.retry_after(rate_key)
+        if retry_after > 0:
+            audit_log.append_event("login_throttled", username=username, ip=self._client_ip(), request_id=self.request_id)
+            raise ApiError(
+                HTTPStatus.TOO_MANY_REQUESTS,
+                f"Too many failed sign-in attempts. Try again in {retry_after} seconds.",
+                "LOGIN_THROTTLED",
+                headers=[("Retry-After", str(retry_after))],
+            )
+        user = auth.authenticate(username, password)
+        if not user:
+            auth.SESSIONS.record_login_failure(rate_key)
+            audit_log.append_event("login_failed", username=username, ip=self._client_ip(), request_id=self.request_id)
+            raise ApiError(HTTPStatus.UNAUTHORIZED, "Invalid username or password.", "INVALID_CREDENTIALS")
+        auth.SESSIONS.clear_login_failures(rate_key)
+        session = auth.SESSIONS.create_session(user)
+        audit_log.append_event(
+            "login_succeeded",
+            username=user["username"],
+            role=user["role"],
+            ip=self._client_ip(),
+            request_id=self.request_id,
+        )
+        self.send_json(
+            HTTPStatus.OK,
+            {
+                "ok": True,
+                "authenticated": True,
+                "user": auth.public_user(user),
+                "csrf_token": session["csrf_token"],
+                "expires_at": session["expires_at"],
+                "permissions": sorted(auth.ROLE_PERMISSIONS.get(user["role"], frozenset())),
+            },
+            extra_headers=[("Set-Cookie", _session_cookie_header(session["token"], auth.session_ttl_seconds()))],
+        )
+
+    def _handle_logout(self) -> None:
+        info = self._require_session()
+        self._require_csrf(info)
+        auth.SESSIONS.revoke_session(self._session_token())
+        audit_log.append_event(
+            "logout",
+            username=info["user"]["username"],
+            ip=self._client_ip(),
+            request_id=self.request_id,
+        )
+        self.send_json(
+            HTTPStatus.OK,
+            {"ok": True, "authenticated": False},
+            extra_headers=[("Set-Cookie", _session_cookie_header("", 0))],
+        )
 
     def do_POST(self) -> None:  # noqa: N802
+        self._begin_request()
         parsed = urlparse(self.path)
         path = unquote(parsed.path)
         try:
+            if not self._origin_allowed():
+                raise ApiError(HTTPStatus.FORBIDDEN, "Cross-origin request rejected.", "ORIGIN_REJECTED")
             try:
                 length = int(self.headers.get("Content-Length", "0"))
             except ValueError:
                 raise ApiError(HTTPStatus.BAD_REQUEST, "Invalid Content-Length.", "BAD_REQUEST") from None
+            if length < 0:
+                raise ApiError(HTTPStatus.BAD_REQUEST, "Invalid Content-Length.", "BAD_REQUEST")
             if length > MAX_BODY_BYTES:
                 raise ApiError(HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "Request body too large.", "BODY_TOO_LARGE")
             raw = self.rfile.read(length) if length else b"{}"
@@ -655,29 +926,62 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             if not isinstance(payload, dict):
                 raise ApiError(HTTPStatus.BAD_REQUEST, "Request body must be a JSON object.", "INVALID_JSON")
 
+            if path == "/api/auth/login":
+                self._handle_login(payload)
+                return
+            if path == "/api/auth/logout":
+                self._handle_logout()
+                return
+
             if path == "/api/review":
+                info = self._require_user("review")
+                self._require_csrf(info)
                 self.send_json(HTTPStatus.OK, build_deterministic_result(payload))
                 return
             if path == "/api/agent/run":
+                info = self._require_user("run_agent")
+                self._require_csrf(info)
                 self.send_json(HTTPStatus.OK, build_agent_result(payload))
                 return
             if path == "/api/durable":
+                action = payload.get("action")
+                permission = "read" if action in {"list", "status"} else "run_durable"
+                info = self._require_user(permission)
+                self._require_csrf(info)
                 self.send_json(HTTPStatus.OK, durable_command(payload))
                 return
             if path == "/api/decisions/record":
+                info = self._require_user("record_decision")
+                self._require_csrf(info)
+                user = info["user"]
                 try:
                     record = human_decision.record_human_decision(
                         packet=payload.get("packet"),
                         decision=payload.get("decision"),
-                        reviewer=payload.get("reviewer"),
+                        reviewer=user["display_name"],
                         note=payload.get("note", ""),
                         expected_packet_hash=payload.get("packet_hash"),
+                        actor=user,
                     )
                 except human_decision.DecisionError as exc:
-                    raise ApiError(exc.status, exc.message, exc.code) from None
+                    status = HTTPStatus.SERVICE_UNAVAILABLE if exc.code == "LEDGER_INTEGRITY_FAILED" else exc.status
+                    raise ApiError(status, exc.message, exc.code) from None
+                audit_log.append_event(
+                    "decision_recorded",
+                    username=user["username"],
+                    role=user["role"],
+                    packet_sha256=record.get("packet_sha256"),
+                    decision=record.get("decision"),
+                    sequence=record.get("sequence"),
+                    record_hash=record.get("record_hash"),
+                    idempotent_replay=record.get("idempotent_replay"),
+                    request_id=self.request_id,
+                )
                 self.send_json(HTTPStatus.OK, {"ok": True, "record": record})
                 return
             if path == "/api/decisions/context":
+                info = self._require_user("read")
+                self._require_csrf(info)
                 try:
                     context = human_decision.build_decision_context(payload.get("packet"))
                 except human_decision.DecisionError as exc:
@@ -686,26 +990,50 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 return
             raise ApiError(HTTPStatus.NOT_FOUND, "Route not found.", "NOT_FOUND")
         except ApiError as exc:
-            self.send_json(exc.status, {"ok": False, "error": {"code": exc.code, "message": exc.message}})
-        except Exception as exc:  # noqa: BLE001 - local console boundary
-            self.send_json(HTTPStatus.INTERNAL_SERVER_ERROR, {"ok": False, "error": {"code": "INTERNAL_ERROR", "message": str(exc)}})
+            self._send_api_error(exc)
+        except human_decision.DecisionError as exc:
+            status = HTTPStatus.SERVICE_UNAVAILABLE if exc.code in {"LEDGER_INTEGRITY_FAILED", "STORE_UNREADABLE", "STORE_INVALID"} else exc.status
+            self._send_api_error(ApiError(status, exc.message, exc.code))
+        except Exception as exc:  # noqa: BLE001 - console boundary
+            audit_log.append_event("internal_error", method="POST", path=path, error_type=type(exc).__name__)
+            self._send_api_error(ApiError(HTTPStatus.INTERNAL_SERVER_ERROR, "Internal server error.", "INTERNAL_ERROR"))
+
+
+def startup_errors(host: str) -> list[str]:
+    errors: list[str] = []
+    if not _loopback_host(host) and not auth.is_production():
+        errors.append("Binding to a non-loopback host requires EVIDENCEGATE_ENV=production and TLS behind a reverse proxy.")
+    if auth.is_production():
+        errors.extend(auth.production_config_errors())
+    return errors
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run the EvidenceGate local live console.")
+    parser = argparse.ArgumentParser(description="Run the EvidenceGate live console.")
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8765)
     args = parser.parse_args()
+    problems = startup_errors(args.host)
+    if problems:
+        print("EvidenceGate console cannot start:", file=sys.stderr)
+        for problem in problems:
+            print(f"  - {problem}", file=sys.stderr)
+        return 2
+    if not auth.list_users():
+        print("Warning: no console users exist yet. Create one with: python console/ops.py add-user ...", file=sys.stderr)
     server = ThreadingHTTPServer((args.host, args.port), ConsoleHandler)
     server.daemon_threads = True
+    audit_log.append_event("server_started", host=args.host, port=args.port, mode=auth.env_mode(), version=__version__)
     print(f"EvidenceGate live console: http://{args.host}:{args.port}")
-    print("Localhost only. Synthetic DemoCo data only. Press Ctrl+C to stop.")
+    print(f"Mode: {auth.env_mode()} | authentication: session + RBAC | ledger: hash chain + HMAC-SHA256")
+    print("Synthetic DemoCo data only. Press Ctrl+C to stop.")
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         print("\nStopping console server.")
     finally:
         server.server_close()
+        audit_log.append_event("server_stopped", host=args.host, port=args.port)
     return 0
 
 
