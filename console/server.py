@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
-from evidence_gate import core  # noqa: E402
+from evidence_gate import core, human_decision  # noqa: E402
 from evidence_gate.cli import load_claim_file, load_claim_json  # noqa: E402
 from evidence_gate.env import load_project_env  # noqa: E402
 
@@ -244,6 +244,8 @@ def runtime_status() -> dict[str, Any]:
         },
         "core": {"deterministic": True, "network": False, "writes": False},
         "durable_store": "omega_agent/.omega/durable_runs.json",
+        "decision_store": "omega_agent/.omega/human_decisions.json",
+        "decision_layer": {"human_only": True, "system_approved": False, "gate_status_changed": False},
         "python": Path(sys.executable).name,
     }
 
@@ -372,6 +374,7 @@ def build_agent_result(payload: dict[str, Any]) -> dict[str, Any]:
         "final_answer": result.get("content"),
         "tool_calls": calls,
         "packet": packet,
+        "decision_context": human_decision.build_decision_context(packet) if packet is not None else None,
         "raw": result,
     }
 
@@ -391,7 +394,13 @@ def build_deterministic_result(payload: dict[str, Any]) -> dict[str, Any]:
     except core.CoreError as exc:
         raise ApiError(HTTPStatus.BAD_REQUEST, exc.message, exc.code) from None
     elapsed_ms = round((time.perf_counter() - started) * 1000)
-    return {"ok": True, "mode": "deterministic_preview", "elapsed_ms": elapsed_ms, "packet": packet}
+    return {
+        "ok": True,
+        "mode": "deterministic_preview",
+        "elapsed_ms": elapsed_ms,
+        "packet": packet,
+        "decision_context": human_decision.build_decision_context(packet),
+    }
 
 
 class DurableBridge:
@@ -611,6 +620,17 @@ class ConsoleHandler(BaseHTTPRequestHandler):
             if path == "/api/evidence":
                 self.send_json(HTTPStatus.OK, evidence_summary())
                 return
+            if path == "/api/decisions":
+                records = human_decision.list_human_decisions()
+                self.send_json(
+                    HTTPStatus.OK,
+                    {
+                        "ok": True,
+                        "store": "omega_agent/.omega/human_decisions.json",
+                        "records": list(reversed(records[-100:])),
+                    },
+                )
+                return
             raise ApiError(HTTPStatus.NOT_FOUND, "Route not found.", "NOT_FOUND")
         except ApiError as exc:
             self.send_json(exc.status, {"ok": False, "error": {"code": exc.code, "message": exc.message}})
@@ -643,6 +663,26 @@ class ConsoleHandler(BaseHTTPRequestHandler):
                 return
             if path == "/api/durable":
                 self.send_json(HTTPStatus.OK, durable_command(payload))
+                return
+            if path == "/api/decisions/record":
+                try:
+                    record = human_decision.record_human_decision(
+                        packet=payload.get("packet"),
+                        decision=payload.get("decision"),
+                        reviewer=payload.get("reviewer"),
+                        note=payload.get("note", ""),
+                        expected_packet_hash=payload.get("packet_hash"),
+                    )
+                except human_decision.DecisionError as exc:
+                    raise ApiError(exc.status, exc.message, exc.code) from None
+                self.send_json(HTTPStatus.OK, {"ok": True, "record": record})
+                return
+            if path == "/api/decisions/context":
+                try:
+                    context = human_decision.build_decision_context(payload.get("packet"))
+                except human_decision.DecisionError as exc:
+                    raise ApiError(exc.status, exc.message, exc.code) from None
+                self.send_json(HTTPStatus.OK, {"ok": True, "decision_context": context})
                 return
             raise ApiError(HTTPStatus.NOT_FOUND, "Route not found.", "NOT_FOUND")
         except ApiError as exc:

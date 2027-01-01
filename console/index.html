@@ -2176,8 +2176,44 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
 .status-line .good { color: var(--green); }
 .status-line .off { color: var(--amber); }
 
+/* ---------- Human decision record (bound to the frozen packet) ---------- */
+.decision-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.decision-head h2 { margin-top: 12px; }
+.decision-head p { margin: 6px 0 0; max-width: 760px; }
+.decision-grid { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 18px; margin-top: 16px; align-items: start; }
+.decision-form .field:first-child { margin-top: 0; }
+.decision-form textarea { min-height: 92px; }
+.decision-brief { border: 1px solid var(--line); border-radius: 6px; padding: 13px 14px; background: rgba(4,8,10,.30); }
+.decision-brief h3 { margin: 0 0 10px; font-family: var(--mono); font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--cyan); }
+.decision-fact { display: grid; grid-template-columns: 116px minmax(0, 1fr); gap: 10px; padding: 7px 0; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 10.5px; line-height: 1.5; }
+.decision-fact:first-of-type { border-top: 0; padding-top: 0; }
+.decision-fact span:first-child { color: var(--text-dim); text-transform: uppercase; letter-spacing: .06em; font-size: 8.5px; }
+.decision-fact span:last-child { color: var(--text-soft); overflow-wrap: anywhere; }
+.decision-record { margin-top: 16px; border: 1px solid rgba(95,226,154,.34); border-radius: 6px; padding: 15px 16px; background: rgba(95,226,154,.055); }
+.decision-record-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.decision-record h3 { margin: 12px 0 4px; font-size: 19px; }
+.decision-record p { margin: 5px 0 0; color: var(--text-soft); font-size: 12.5px; line-height: 1.6; }
+.decision-record .decision-hash { margin-top: 11px; padding: 8px 10px; border-radius: 4px; background: rgba(4,8,10,.35); color: var(--text-dim); font-family: var(--mono); font-size: 10px; overflow-wrap: anywhere; }
+.decision-flags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 11px; }
+.decision-flag { border: 1px solid var(--line-strong); border-radius: 999px; padding: 4px 8px; font-family: var(--mono); font-size: 8.5px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-soft); }
+.decision-flag.ok { color: var(--green); border-color: rgba(95,226,154,.34); }
+.decision-candidate-note { margin-top: 13px; }
+html[data-theme="light"] .decision-brief { background: rgba(240,250,249,.8); }
+html[data-theme="light"] .kv-item,
+html[data-theme="light"] .summary-card,
+html[data-theme="light"] .loop-step,
+html[data-theme="light"] .run-row,
+html[data-theme="light"] .status-line,
+html[data-theme="light"] .evidence-span,
+html[data-theme="light"] .shot-card { background: rgba(255,255,255,.72); }
+html[data-theme="light"] .raw-details { background: rgba(255,255,255,.58); }
+html[data-theme="light"] .packet-footer { background: rgba(218,151,27,.1); color: #6a4700; }
+html[data-theme="light"] .decision-record { background: rgba(13,122,69,.06); border-color: rgba(13,122,69,.3); }
+html[data-theme="light"] .decision-record .decision-hash { background: #f0faf9; color: #143c41; }
+html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(13,122,69,.35); }
+
 @media (max-width: 1180px) {
-  .console-grid, .durable-grid, .evidence-grid { grid-template-columns: minmax(0, 1fr); }
+  .console-grid, .durable-grid, .evidence-grid, .decision-grid { grid-template-columns: minmax(0, 1fr); }
   .packet-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kv-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
@@ -2298,7 +2334,7 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
               <span><i></i> 02 narrow tools</span>
               <span><i></i> 15 synthetic cases</span>
               <span><i></i> 00 core network calls</span>
-              <span><i></i> Human sign-off locked</span>
+              <span><i></i> Human decision recorded</span>
             </div>
           </div>
 
@@ -2386,7 +2422,7 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
         <div class="section-head"><div><div class="kicker">Verification ledger</div><h2>What is verified in this build.</h2><p>Recorded numbers from the repo; nothing here turns a synthetic result into a claim of real-world accuracy.</p></div></div>
         <div class="panel">
           <div class="verify-grid">
-            <div class="verify-item"><div class="vv">32 passed</div><div class="vl">Python unit tests</div></div>
+            <div class="verify-item"><div class="vv">40 passed</div><div class="vl">Python unit tests</div></div>
             <div class="verify-item"><div class="vv">20 / 20</div><div class="vl">Future AGI contains guard checks</div></div>
             <div class="verify-item"><div class="vv">12 / 20</div><div class="vl">NLI faithfulness passed · avg 0.5572</div></div>
             <div class="verify-item"><div class="vv">2 spans</div><div class="vl">Self-hosted Observe trace · agent → chain</div></div>
@@ -2466,6 +2502,17 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
         <div class="panel" id="packetView">
           <div class="empty">No packet yet. Run a review first; the packet is assembled by the deterministic core and never auto-approves.</div>
         </div>
+        <div class="panel mt-16" id="decisionPanel">
+          <div class="decision-head">
+            <div>
+              <div class="eyebrow"><span class="line"></span> Human decision record</div>
+              <h2 class="mt-16" id="decisionTitle">A person decides. The gate stays frozen.</h2>
+              <p class="muted" id="decisionSub">Run a review in the console, then record a named human decision against the frozen packet.</p>
+            </div>
+            <span class="pill amber" id="decisionStatePill">no packet</span>
+          </div>
+          <div id="decisionBody"><div class="empty">No packet yet. The decision form opens after a deterministic preview or live Omega run returns a packet.</div></div>
+        </div>
       </section>
 
       <!-- ================= DURABLE ================= -->
@@ -2534,6 +2581,9 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
     customJson: "",
     useCustom: false,
     run: null,
+    decisionRecord: null,
+    decisionBusy: false,
+    decisionLoadToken: 0,
     durableRuns: [],
     durableSelected: null,
     durablePollToken: 0,
@@ -2908,10 +2958,179 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
       </div>`;
   }
 
+  function decisionStatusCopy(status) {
+    if (status === "human_signoff_candidate") return "The packet routed this claim to a qualified human. Recording sign-off attaches your name to the candidate routing; it does not change the frozen suggested status, approve a posting, or call a model.";
+    if (status === "human_review") return "This packet has red lines, policy exceptions or evidence gaps. Sign-off is not offered; record a follow-up action, escalate, or decline.";
+    if (status === "insufficient_basis") return "The controlled basis is incomplete. Sign-off is not offered; add a controlled source, request more evidence, or escalate.";
+    if (status === "out_of_scope") return "The request is outside EvidenceGate's scope. Sign-off is not offered; escalate or decline.";
+    return "Choose a follow-up action for this frozen packet.";
+  }
+
+  function renderDecisionPanel() {
+    const run = state.run;
+    const body = $("#decisionBody");
+    const pill = $("#decisionStatePill");
+    const title = $("#decisionTitle");
+    const sub = $("#decisionSub");
+    if (!body) return;
+    if (!run || !run.packet) {
+      if (pill) { pill.textContent = "no packet"; pill.className = "pill amber"; }
+      if (title) title.textContent = "A person decides. The gate stays frozen.";
+      if (sub) sub.textContent = "Run a review in the console, then record a named human decision against the frozen packet.";
+      body.innerHTML = '<div class="empty">No packet yet. The decision form opens after a deterministic preview or live Omega run returns a packet.</div>';
+      return;
+    }
+    const ctx = run.decision_context;
+    if (!ctx) {
+      if (pill) { pill.textContent = "loading"; pill.className = "pill"; }
+      body.innerHTML = '<div class="empty">Preparing the frozen packet binding…</div>';
+      return;
+    }
+    const record = state.decisionRecord;
+    const status = ctx.suggested_status || (run.packet && run.packet.suggested_status) || "unknown";
+    if (pill) {
+      pill.textContent = record ? "recorded" : status;
+      pill.className = `pill ${record ? "green" : status === "human_review" ? "red" : status === "human_signoff_candidate" ? "green" : "amber"}`;
+    }
+    if (title) title.textContent = record ? "Human decision recorded. Gate unchanged." : "A person decides. The gate stays frozen.";
+    if (sub) sub.textContent = record
+      ? "A named reviewer's decision is attached to this frozen packet. It is not a system approval and does not post an entry."
+      : decisionStatusCopy(status);
+    if (record) {
+      body.innerHTML = `
+        <div class="decision-record">
+          <div class="decision-record-top">
+            <span class="pill green">recorded</span>
+            <span class="mono">${esc(record.reviewer || "reviewer")} · ${esc(record.recorded_at_utc || "")}</span>
+            ${record.idempotent_replay ? '<span class="pill blue">idempotent replay</span>' : ""}
+          </div>
+          <h3>${esc(record.decision_label || record.decision || "Decision")}</h3>
+          <p>${esc(record.decision_note || "")}</p>
+          ${record.note ? `<p><strong>Reviewer note:</strong> ${esc(record.note)}</p>` : ""}
+          <div class="decision-hash">packet_sha256 ${esc(record.packet_sha256 || "")}</div>
+          <div class="decision-flags">
+            <span class="decision-flag">reviewer ${esc(record.reviewer || "—")}</span>
+            <span class="decision-flag">suggested status ${esc(record.suggested_status || "—")} · frozen</span>
+            <span class="decision-flag ok">system_approved: false</span>
+            <span class="decision-flag ok">gate_status_changed: false</span>
+            <span class="decision-flag ok">posting executed: false</span>
+          </div>
+          <details class="raw-details"><summary>Raw decision record</summary><pre>${esc(pretty(record))}</pre></details>
+        </div>`;
+      return;
+    }
+    const allowed = asArray(ctx.allowed_decisions);
+    if (!allowed.length) {
+      body.innerHTML = '<div class="callout amber">No human decision option is defined for this packet status.</div>';
+      return;
+    }
+    const labels = ctx.decision_labels || {};
+    const notes = ctx.decision_notes || {};
+    const options = allowed.map((d) => `<option value="${esc(d)}">${esc(labels[d] || d)}</option>`).join("");
+    body.innerHTML = `
+      <div class="decision-grid">
+        <div class="decision-form">
+          <label class="field">
+            <span class="field-label">Your decision · choose explicitly</span>
+            <select id="decisionSelect">${options}</select>
+          </label>
+          <div class="callout amber decision-candidate-note" id="decisionHint">${esc(notes[allowed[0]] || "")}</div>
+          <label class="field">
+            <span class="field-label">Reviewer name or alias · required</span>
+            <input id="decisionReviewer" type="text" maxlength="120" autocomplete="off" placeholder="e.g. A. Reviewer (local synthetic demo)">
+          </label>
+          <label class="field">
+            <span class="field-label">Reviewer note · optional</span>
+            <textarea id="decisionNote" maxlength="2000" placeholder="What did you check before deciding?"></textarea>
+          </label>
+          <div class="btn-row">
+            <button class="btn" type="button" id="decisionRecordBtn" ${state.decisionBusy ? "disabled" : ""}>${state.decisionBusy ? "Recording…" : "Record human decision"}</button>
+          </div>
+          <div class="callout red hidden mt-16" id="decisionError"></div>
+        </div>
+        <aside class="decision-brief">
+          <h3>Frozen packet binding</h3>
+          <div class="decision-fact"><span>Claim</span><span>${esc(ctx.claim_id || run.packet.claim_id || "—")}</span></div>
+          <div class="decision-fact"><span>Suggested status</span><span>${esc(status)}</span></div>
+          <div class="decision-fact"><span>Packet SHA-256</span><span>${esc(ctx.packet_sha256 || "")}</span></div>
+          <div class="decision-fact"><span>Auto-approve</span><span>blocked · never a tool</span></div>
+          <div class="decision-fact"><span>Write scope</span><span>local decision record only</span></div>
+          <div class="decision-fact"><span>Changed by this action</span><span>no gate status · no posting · no model call</span></div>
+        </aside>
+      </div>`;
+    const select = $("#decisionSelect");
+    const hint = $("#decisionHint");
+    if (select && hint) select.addEventListener("change", () => { hint.textContent = notes[select.value] || ""; });
+    const btn = $("#decisionRecordBtn");
+    if (btn) btn.addEventListener("click", recordDecision);
+  }
+
+  async function loadDecisionRecord() {
+    const run = state.run;
+    if (!run || !run.packet) { state.decisionRecord = null; renderDecisionPanel(); return; }
+    state.decisionLoadToken += 1;
+    const token = state.decisionLoadToken;
+    renderDecisionPanel();
+    try {
+      if (!run.decision_context) {
+        const contextResult = await postJson("/api/decisions/context", { packet: run.packet });
+        run.decision_context = contextResult.decision_context;
+        saveLast();
+      }
+      const listed = await fetchJson("/api/decisions");
+      if (token !== state.decisionLoadToken) return;
+      const ctx = run.decision_context || {};
+      state.decisionRecord = asArray(listed.records).find((r) => r.packet_sha256 === ctx.packet_sha256) || null;
+    } catch (error) {
+      if (token !== state.decisionLoadToken) return;
+      state.decisionRecord = null;
+    }
+    renderDecisionPanel();
+  }
+
+  async function recordDecision() {
+    if (state.decisionBusy) return;
+    const run = state.run;
+    const ctx = run && run.decision_context;
+    if (!run || !run.packet || !ctx) return;
+    const select = $("#decisionSelect");
+    const reviewerEl = $("#decisionReviewer");
+    const noteEl = $("#decisionNote");
+    const errorEl = $("#decisionError");
+    const btn = $("#decisionRecordBtn");
+    const reviewer = (reviewerEl && reviewerEl.value || "").trim();
+    if (errorEl) setHidden(errorEl, true);
+    if (!reviewer) {
+      if (errorEl) { errorEl.textContent = "A reviewer name or alias is required."; setHidden(errorEl, false); }
+      if (reviewerEl) reviewerEl.focus();
+      return;
+    }
+    state.decisionBusy = true;
+    if (btn) { btn.disabled = true; btn.textContent = "Recording…"; }
+    try {
+      const result = await postJson("/api/decisions/record", {
+        packet: run.packet,
+        packet_hash: ctx.packet_sha256,
+        decision: select ? select.value : "",
+        reviewer,
+        note: noteEl ? noteEl.value : "",
+      });
+      state.decisionRecord = result.record;
+      state.decisionBusy = false;
+      renderDecisionPanel();
+    } catch (error) {
+      state.decisionBusy = false;
+      if (btn) { btn.disabled = false; btn.textContent = "Record human decision"; }
+      if (errorEl) { errorEl.textContent = error && error.message ? error.message : String(error); setHidden(errorEl, false); }
+    }
+  }
+
   function renderRun() {
     renderLoop();
     renderPacketSummary();
     renderPacketPage();
+    renderDecisionPanel();
+    loadDecisionRecord();
   }
 
   async function runLiveAgent() {
@@ -2924,6 +3143,8 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
     try {
       const result = await postJson("/api/agent/run", payload);
       state.run = result;
+      state.decisionRecord = null;
+      state.decisionLoadToken += 1;
       state.selectedSample = payload.sample || state.selectedSample;
       saveLast();
       renderRun();
@@ -2944,6 +3165,8 @@ html[data-theme="light"] select, html[data-theme="light"] textarea, html[data-th
     try {
       const result = await postJson("/api/review", payload);
       state.run = { ...result, final_answer: "" };
+      state.decisionRecord = null;
+      state.decisionLoadToken += 1;
       if (payload.sample) state.selectedSample = payload.sample;
       saveLast();
       renderRun();

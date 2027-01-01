@@ -228,7 +228,7 @@ npm run durable -- resume --run-id <id>
 
 ## Local live console (optional UI)
 
-EvidenceGate ships with a localhost-only operator console for the live demonstration. It reuses the dark tactical visual language of the earlier QwenPaw board, but the pages are no longer a static walkthrough: state, packet output, durable runs and evidence are read from the local bridge and the existing EvidenceGate runtime.
+EvidenceGate ships with a localhost-only operator console for the live demonstration. It keeps the tactical shell of the earlier QwenPaw board and supports light and dark themes, but the pages are no longer a static walkthrough: state, packet output, durable runs, evidence and human decision records are read from the local bridge and the existing EvidenceGate runtime.
 
 ```powershell
 # from the repository root; the console uses the standard library only
@@ -243,7 +243,7 @@ Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the r
 |---|---|
 | **Overview** | Runtime status, the old board's tactical shell and shortcuts into the live workflow. |
 | **Review console** | Choose an unseen example, a bundled synthetic case or paste custom claim JSON. Run either the deterministic preview (`POST /api/review`) or a live Omega tool-calling run (`POST /api/agent/run`, which invokes `npm run agent`). |
-| **Evidence packet** | The full structured packet: suggested status, scope, red-line codes, reasons, controlled policy hits, citation check and boundary. |
+| **Evidence packet** | The full structured packet: suggested status, scope, red-line codes, reasons, controlled policy hits, citation check and boundary. Below it, the **Human decision record** panel binds a named reviewer's explicit decision to the full packet SHA-256 (`POST /api/decisions/record`). Sign-off is offered only for `human_signoff_candidate`; same decision replays idempotently, a conflicting decision or stale packet is rejected, and the gate status, auto-approve block and no-posting boundary never change. Records are stored locally in `omega_agent/.omega/human_decisions.json` and listed by `GET /api/decisions`. |
 | **Durable run** | Start a live durable run in the background (or create a pre-paused checkpoint), watch its status, click **Pause** while it runs, inspect the stored checkpoint and **Resume**. The page can use an allow-listed example or the custom claim JSON pasted in the Review console. Live resume needs the same model configuration as the CLI. |
 | **Evidence room** | Checked-in Future AGI Observe trace, evaluation summary, live Omega check and the self-hosted trace screenshots. |
 
@@ -251,7 +251,7 @@ Open `http://127.0.0.1:8765/`. The server binds to `127.0.0.1` only, reads the r
 
 The visual shell is a deliberate design choice, not a course-derived requirement. GitHub Markdown strips inline `<style>` and `<script>` blocks, so the README uses standard Markdown plus a screenshot; the full visual shell lives in [`console/index.html`](console/index.html) and must run behind the local Python bridge. Publishing only the HTML as a static page would leave the live API buttons inert.
 
-Browser-level verification of all five pages (navigation, deterministic run, packet rendering, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs).
+Browser-level verification of all five pages (navigation, deterministic run, packet rendering, human decision record, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs).
 
 The Track 01 live pause path is verified separately in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json): a fresh claim `JUDGE-0101` starts on the Durable run page, is paused while the model is working, parks with six checkpoints and no final content, then resumes on the same run id and ends `succeeded` with a handover reflecting the fresh claim's bribery red-line facts (session `evidence-gate-JUDGE-0101`). The paused screen is [`docs/evidence/live_durable_pause/01_paused.png`](docs/evidence/live_durable_pause/01_paused.png); the reproducible check is [`console/verify_durable_live.mjs`](console/verify_durable_live.mjs).
 
@@ -334,7 +334,7 @@ There is no answer key in the packet path. The core does not read `expected_stat
 
 | Check | Result |
 | --- | --- |
-| Python unit tests | 32 passed |
+| Python unit tests | 40 passed (including 8 human decision binding/API tests) |
 | Bundled synthetic gold cases | 15, all passed |
 | Unseen-input examples | 5, all passed through intended statuses |
 | Local contract evaluation | 20/20 passed |

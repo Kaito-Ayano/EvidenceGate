@@ -100,8 +100,9 @@ async function click(selector) {
   if (!clicked) throw new Error(`Element not found: ${selector}`);
 }
 
-async function shot(name) {
-  await ev("window.scrollTo(0, 0)");
+async function shot(name, focusSelector = null) {
+  if (focusSelector) await ev(`document.querySelector(${JSON.stringify(focusSelector)})?.scrollIntoView({ block: 'start' })`);
+  else await ev("window.scrollTo(0, 0)");
   await new Promise((resolve) => setTimeout(resolve, 150));
   const { data } = await send("Page.captureScreenshot", {
     format: "png",
@@ -115,7 +116,7 @@ await send("Runtime.enable");
 await send("Page.enable");
 await send("Network.enable");
 await send("Page.bringToFront");
-await send("Page.navigate", { url: `${BASE_URL}/` });
+await send("Page.navigate", { url: `${BASE_URL}/?theme=light` });
 await waitFor(
   "initial boot and samples",
   "document.readyState === 'complete' && document.querySelectorAll('#caseSelect option').length === 20 && (document.querySelector('#runtimeStatusList')?.textContent || '').toLowerCase().includes('model route')",
@@ -165,6 +166,53 @@ checks.packet = await ev(`(() => ({
   text: document.querySelector('#packetView')?.innerText,
 }))()`);
 await shot("03_packet.png");
+
+// Human decision record: a candidate packet offers explicit choices; a named
+// reviewer's sign-off is bound to the frozen packet and never changes the gate.
+await click('[data-page-target="console"]');
+await waitFor("console active for sign-off case", "document.querySelector('.page.active')?.dataset.page === 'console'");
+await ev(`(() => {
+  const select = document.querySelector('#caseSelect');
+  select.value = 'bundled:EXP-0002';
+  select.dispatchEvent(new Event('change', { bubbles: true }));
+  return select.value;
+})()`);
+await click("#runDeterministicBtn");
+await waitFor("candidate packet result", "document.querySelector('#loopTitle')?.innerText.includes('EXP-0002') && document.querySelector('#packetSummary .summary-card')");
+await click('[data-page-target="packet"]');
+await waitFor("decision panel form or record", "document.querySelector('.page.active')?.dataset.page === 'packet' && (document.querySelector('#decisionSelect') || document.querySelector('#decisionBody .decision-record'))");
+const decisionWasOpen = await ev("Boolean(document.querySelector('#decisionSelect'))");
+if (decisionWasOpen) {
+  await shot("03a_packet_human_decision_form.png", "#decisionPanel");
+  await ev(`(() => {
+    const reviewer = document.querySelector('#decisionReviewer');
+    const note = document.querySelector('#decisionNote');
+    if (reviewer) reviewer.value = 'A. Reviewer (console verification)';
+    if (note) note.value = 'Checked the frozen packet, citations and boundary in the local console.';
+    return true;
+  })()`);
+  await click("#decisionRecordBtn");
+  await waitFor("human decision record rendered", "document.querySelector('#decisionBody .decision-record')");
+}
+checks.humanDecision = await ev(`(() => {
+  const record = document.querySelector('#decisionBody .decision-record');
+  const ctxText = document.querySelector('#decisionBody')?.innerText || '';
+  return {
+    caseTitle: document.querySelector('#loopTitle')?.innerText,
+    formWasOpen: ${decisionWasOpen},
+    recorded: Boolean(record),
+    recordText: record?.innerText || '',
+    hasFrozenHash: /packet_sha256 [0-9a-f]{64}/.test(ctxText.toLowerCase()),
+    hasNoSystemApproval: ctxText.toLowerCase().includes('system_approved: false'),
+    hasNoGateChange: ctxText.toLowerCase().includes('gate_status_changed: false'),
+    hasNoPosting: ctxText.toLowerCase().includes('posting executed: false'),
+    apiRecords: null,
+  };
+})()`);
+const decisionList = await (await fetch(`${BASE_URL}/api/decisions`)).json();
+checks.humanDecision.apiRecordCount = Array.isArray(decisionList.records) ? decisionList.records.length : 0;
+checks.humanDecision.apiRecord = Array.isArray(decisionList.records) ? decisionList.records[0] : null;
+await shot("03b_packet_human_decision.png", "#decisionPanel");
 
 await click('[data-page-target="durable"]');
 await waitFor("durable runs loaded", "document.querySelector('.page.active')?.dataset.page === 'durable' && document.querySelectorAll('#durableRuns .run-row').length >= 1");
