@@ -182,12 +182,25 @@ await waitFor("candidate packet result", "document.querySelector('#loopTitle')?.
 await click('[data-page-target="packet"]');
 await waitFor("decision panel form or record", "document.querySelector('.page.active')?.dataset.page === 'packet' && (document.querySelector('#decisionSelect') || document.querySelector('#decisionBody .decision-record'))");
 const decisionWasOpen = await ev("Boolean(document.querySelector('#decisionSelect'))");
+let decisionBefore = { selectValue: null, recordDisabled: null };
 if (decisionWasOpen) {
+  decisionBefore = await ev(`(() => ({
+    selectValue: document.querySelector('#decisionSelect')?.value,
+    recordDisabled: Boolean(document.querySelector('#decisionRecordBtn')?.disabled),
+  }))()`);
   await shot("03a_packet_human_decision_form.png", "#decisionPanel");
   await ev(`(() => {
     const reviewer = document.querySelector('#decisionReviewer');
     const note = document.querySelector('#decisionNote');
-    if (reviewer) reviewer.value = 'A. Reviewer (console verification)';
+    const select = document.querySelector('#decisionSelect');
+    if (select) {
+      select.value = 'human_sign_off';
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    if (reviewer) {
+      reviewer.value = 'A. Reviewer (console verification)';
+      reviewer.dispatchEvent(new Event('input', { bubbles: true }));
+    }
     if (note) note.value = 'Checked the frozen packet, citations and boundary in the local console.';
     return true;
   })()`);
@@ -200,6 +213,8 @@ checks.humanDecision = await ev(`(() => {
   return {
     caseTitle: document.querySelector('#loopTitle')?.innerText,
     formWasOpen: ${decisionWasOpen},
+    selectValueBeforeChoice: ${JSON.stringify(decisionBefore.selectValue)},
+    recordButtonDisabledBeforeChoice: ${decisionBefore.recordDisabled === null ? "null" : String(decisionBefore.recordDisabled)},
     recorded: Boolean(record),
     recordText: record?.innerText || '',
     hasFrozenHash: /packet_sha256 [0-9a-f]{64}/.test(ctxText.toLowerCase()),

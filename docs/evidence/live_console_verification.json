@@ -18,7 +18,7 @@
   "consoleAfterRun": {
     "loopTitle": "EXP-0002 · Primary database server cluster — data centre expansion",
     "loopMode": "DETERMINISTIC PREVIEW",
-    "loopMeta": "Deterministic core returned a packet in 1 ms. No model was called; this is a preview, not evidence of an Omega agent run.",
+    "loopMeta": "Deterministic core returned a packet in 6 ms. No model was called; this is a preview, not evidence of an Omega agent run.",
     "packetSummary": "SUGGESTED STATUS\nHUMAN_SIGNOFF_CANDIDATE\nSCOPE\nin_scope\nRED LINE\nfalse\nEVIDENCE GAPS\nnone\nAUTO-APPROVE BLOCKED\ntrue\nHUMAN DECISION REQUIRED\ntrue\nCONTROLLED SOURCES\nIAS 16, ISA 500, DC-ASSET-01\nREASONS\nnone recorded",
     "loopSteps": 3,
     "runErrorHidden": true
@@ -32,8 +32,10 @@
   "humanDecision": {
     "caseTitle": "EXP-0002 · Primary database server cluster — data centre expansion",
     "formWasOpen": true,
+    "selectValueBeforeChoice": "",
+    "recordButtonDisabledBeforeChoice": true,
     "recorded": true,
-    "recordText": "RECORDED\nA. Reviewer (console verification) · 2027-01-01T09:14:53.430972+00:00\nRecord qualified human sign-off\n\nA qualified human records sign-off of the candidate routing after reviewing this frozen packet. The gate is not system-approved and no entry is posted.\n\nReviewer note: Checked the frozen packet, citations and boundary in the local console.\n\npacket_sha256 7f5ab913ee424367c65713b8a00ba16ff8d5f3163d51638e9b1d041fdc271a22\nREVIEWER A. REVIEWER (CONSOLE VERIFICATION)\nSUGGESTED STATUS HUMAN_SIGNOFF_CANDIDATE · FROZEN\nSYSTEM_APPROVED: FALSE\nGATE_STATUS_CHANGED: FALSE\nPOSTING EXECUTED: FALSE\nRAW DECISION RECORD",
+    "recordText": "RECORDED\nA. Reviewer (console verification) · 2027-01-01T10:01:34.082013+00:00\nRecord qualified human sign-off\n\nA qualified human records sign-off of the candidate routing after reviewing this frozen packet. The gate is not system-approved and no entry is posted.\n\nReviewer note: Checked the frozen packet, citations and boundary in the local console.\n\npacket_sha256 7f5ab913ee424367c65713b8a00ba16ff8d5f3163d51638e9b1d041fdc271a22\nREVIEWER A. REVIEWER (CONSOLE VERIFICATION)\nSUGGESTED STATUS HUMAN_SIGNOFF_CANDIDATE · FROZEN\nSYSTEM_APPROVED: FALSE\nGATE_STATUS_CHANGED: FALSE\nPOSTING EXECUTED: FALSE\nRAW DECISION RECORD",
     "hasFrozenHash": true,
     "hasNoSystemApproval": true,
     "hasNoGateChange": true,
@@ -52,7 +54,7 @@
       "decision_note": "A qualified human records sign-off of the candidate routing after reviewing this frozen packet. The gate is not system-approved and no entry is posted.",
       "reviewer": "A. Reviewer (console verification)",
       "note": "Checked the frozen packet, citations and boundary in the local console.",
-      "recorded_at_utc": "2027-01-01T09:14:53.430972+00:00",
+      "recorded_at_utc": "2027-01-01T10:01:34.082013+00:00",
       "auto_approve_blocked": true,
       "human_decision_required": true,
       "system_approved": false,

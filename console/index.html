@@ -3026,7 +3026,17 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     }
     const labels = ctx.decision_labels || {};
     const notes = ctx.decision_notes || {};
-    const options = allowed.map((d) => `<option value="${esc(d)}">${esc(labels[d] || d)}</option>`).join("");
+    const packet = run.packet || {};
+    const redlineText = asArray(packet.redline_codes).join(", ");
+    const gapText = asArray(packet.evidence_gaps).join(", ");
+    const missingText = asArray(packet.missing_standards).join(", ");
+    const riskParts = [];
+    if (redlineText) riskParts.push("red line: " + redlineText);
+    if (gapText) riskParts.push("evidence gaps: " + gapText);
+    if (missingText) riskParts.push("missing standards: " + missingText);
+    const riskText = riskParts.length ? riskParts.join(" · ") : "none recorded";
+    const policyText = asArray(packet.policy_ids).join(", ") || "none cited";
+    const options = '<option value="" disabled selected>Select a decision…</option>' + allowed.map((d) => `<option value="${esc(d)}">${esc(labels[d] || d)}</option>`).join("");
     body.innerHTML = `
       <div class="decision-grid">
         <div class="decision-form">
@@ -3034,7 +3044,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
             <span class="field-label">Your decision · choose explicitly</span>
             <select id="decisionSelect">${options}</select>
           </label>
-          <div class="callout amber decision-candidate-note" id="decisionHint">${esc(notes[allowed[0]] || "")}</div>
+          <div class="callout amber decision-candidate-note" id="decisionHint">Choose a decision to see what it records.</div>
           <label class="field">
             <span class="field-label">Reviewer name or alias · required</span>
             <input id="decisionReviewer" type="text" maxlength="120" autocomplete="off" placeholder="e.g. A. Reviewer (local synthetic demo)">
@@ -3044,14 +3054,16 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
             <textarea id="decisionNote" maxlength="2000" placeholder="What did you check before deciding?"></textarea>
           </label>
           <div class="btn-row">
-            <button class="btn" type="button" id="decisionRecordBtn" ${state.decisionBusy ? "disabled" : ""}>${state.decisionBusy ? "Recording…" : "Record human decision"}</button>
+            <button class="btn" type="button" id="decisionRecordBtn" disabled>Record human decision</button>
           </div>
           <div class="callout red hidden mt-16" id="decisionError"></div>
         </div>
         <aside class="decision-brief">
           <h3>Frozen packet binding</h3>
-          <div class="decision-fact"><span>Claim</span><span>${esc(ctx.claim_id || run.packet.claim_id || "—")}</span></div>
+          <div class="decision-fact"><span>Claim</span><span>${esc(ctx.claim_id || packet.claim_id || "—")}${ctx.title || packet.title ? " · " + esc(ctx.title || packet.title) : ""}</span></div>
           <div class="decision-fact"><span>Suggested status</span><span>${esc(status)}</span></div>
+          <div class="decision-fact"><span>Risk / gaps</span><span>${esc(riskText)}</span></div>
+          <div class="decision-fact"><span>Controlled policies</span><span>${esc(policyText)}</span></div>
           <div class="decision-fact"><span>Packet SHA-256</span><span>${esc(ctx.packet_sha256 || "")}</span></div>
           <div class="decision-fact"><span>Auto-approve</span><span>blocked · never a tool</span></div>
           <div class="decision-fact"><span>Write scope</span><span>local decision record only</span></div>
@@ -3060,9 +3072,16 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       </div>`;
     const select = $("#decisionSelect");
     const hint = $("#decisionHint");
-    if (select && hint) select.addEventListener("change", () => { hint.textContent = notes[select.value] || ""; });
+    const reviewerInput = $("#decisionReviewer");
     const btn = $("#decisionRecordBtn");
+    function syncDecisionButton() {
+      if (!btn || !select) return;
+      btn.disabled = Boolean(state.decisionBusy) || !select.value || !(reviewerInput && reviewerInput.value.trim());
+    }
+    if (select && hint) select.addEventListener("change", () => { hint.textContent = notes[select.value] || ""; syncDecisionButton(); });
+    if (reviewerInput) reviewerInput.addEventListener("input", syncDecisionButton);
     if (btn) btn.addEventListener("click", recordDecision);
+    syncDecisionButton();
   }
 
   async function loadDecisionRecord() {
@@ -3099,7 +3118,13 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
     const errorEl = $("#decisionError");
     const btn = $("#decisionRecordBtn");
     const reviewer = (reviewerEl && reviewerEl.value || "").trim();
+    const decision = select ? select.value : "";
     if (errorEl) setHidden(errorEl, true);
+    if (!decision) {
+      if (errorEl) { errorEl.textContent = "Choose a decision explicitly before recording."; setHidden(errorEl, false); }
+      if (select) select.focus();
+      return;
+    }
     if (!reviewer) {
       if (errorEl) { errorEl.textContent = "A reviewer name or alias is required."; setHidden(errorEl, false); }
       if (reviewerEl) reviewerEl.focus();
@@ -3111,7 +3136,7 @@ html[data-theme="light"] .decision-flag.ok { color: #0d7a45; border-color: rgba(
       const result = await postJson("/api/decisions/record", {
         packet: run.packet,
         packet_hash: ctx.packet_sha256,
-        decision: select ? select.value : "",
+        decision,
         reviewer,
         note: noteEl ? noteEl.value : "",
       });
