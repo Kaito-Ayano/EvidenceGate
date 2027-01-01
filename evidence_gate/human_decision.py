@@ -169,9 +169,10 @@ def record_human_decision(
 ) -> dict[str, Any]:
     """Append one named human decision bound to one frozen packet.
 
-    The same packet + same decision is an idempotent replay. A different
-    decision for the same frozen packet is rejected rather than overwriting
-    the earlier human record. A different packet is a different binding.
+    The same packet, same decision and same named reviewer is an idempotent
+    replay. A different reviewer or a different decision for the same frozen
+    packet is rejected rather than overwriting or misattributing the earlier
+    human record. A different packet is a different binding.
     """
     context = build_decision_context(packet)
     actual_hash = context["packet_sha256"]
@@ -213,10 +214,17 @@ def record_human_decision(
             None,
         )
         if existing is not None:
-            if existing.get("decision") == decision:
+            existing_reviewer = " ".join(str(existing.get("reviewer") or "").split())
+            if existing.get("decision") == decision and existing_reviewer == reviewer_clean:
                 replay = dict(existing)
                 replay["idempotent_replay"] = True
                 return replay
+            if existing.get("decision") == decision:
+                raise DecisionError(
+                    "DECISION_ALREADY_RECORDED",
+                    "A decision for this frozen packet was already recorded by a different reviewer; the earlier record was not overwritten or reattributed.",
+                    409,
+                )
             raise DecisionError(
                 "DECISION_ALREADY_RECORDED",
                 "A different human decision is already recorded for this frozen packet; the earlier record was not overwritten.",

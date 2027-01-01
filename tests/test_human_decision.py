@@ -70,6 +70,14 @@ class HumanDecisionTests(unittest.TestCase):
         self.assertTrue(second["idempotent_replay"])
         self.assertEqual(first["recorded_at_utc"], second["recorded_at_utc"])
         self.assertEqual(len(human_decision.list_human_decisions(self.store)), 1)
+        with self.assertRaises(human_decision.DecisionError) as ctx:
+            human_decision.record_human_decision(
+                self.candidate, "human_sign_off", "B. Reviewer", "second reviewer", store_path=self.store
+            )
+        self.assertEqual(ctx.exception.code, "DECISION_ALREADY_RECORDED")
+        self.assertEqual(ctx.exception.status, 409)
+        stored = human_decision.find_decision(human_decision.packet_sha256(self.candidate), self.store)
+        self.assertEqual(stored["reviewer"], "A. Reviewer")
 
     def test_different_decision_for_same_packet_is_rejected(self) -> None:
         human_decision.record_human_decision(
