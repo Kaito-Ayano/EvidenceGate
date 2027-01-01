@@ -1,15 +1,15 @@
 {
-  "generated_at_utc": "2027-01-01T14:28:35.989Z",
+  "generated_at_utc": "2027-01-01T15:16:21.881Z",
   "method": "headless browser over CDP against the local console (bridge-backed durable controller)",
   "claim_id": "JUDGE-0101",
-  "run_id": "durable_run_9a02aec8-abc5-44f5-aa39-e77b247f26d4",
+  "run_id": "durable_run_cea3f0e0-3a42-40d5-9ebc-43e29704b41f",
   "timings_ms": {
-    "start_click_to_running": 3220,
-    "pause_click_to_paused": 6538,
-    "resume_click_to_succeeded": 15240
+    "start_click_to_running": 3171,
+    "pause_click_to_paused": 5395,
+    "resume_click_to_succeeded": 11549
   },
   "paused_snapshot": {
-    "id": "durable_run_9a02aec8-abc5-44f5-aa39-e77b247f26d4",
+    "id": "durable_run_cea3f0e0-3a42-40d5-9ebc-43e29704b41f",
     "status": "paused",
     "session_id": "evidence-gate-JUDGE-0101",
     "checkpoints": 6,
@@ -25,27 +25,51 @@
     "ended_at": null
   },
   "resumed_snapshot": {
-    "id": "durable_run_9a02aec8-abc5-44f5-aa39-e77b247f26d4",
+    "id": "durable_run_cea3f0e0-3a42-40d5-9ebc-43e29704b41f",
     "status": "succeeded",
     "session_id": "evidence-gate-JUDGE-0101",
-    "checkpoints": 7,
+    "checkpoints": 9,
     "checkpoint_reasons": [
       "Submitted parked for a judge/reviewer checkpoint.",
       "Resumed by operator.",
       "Runtime tool journal entry.",
       "Runtime tool journal entry.",
-      "Agent turn committed.",
       "Operator/judge pause",
-      "Resumed by operator."
+      "Resumed by operator.",
+      "Runtime tool journal entry.",
+      "Runtime tool journal entry.",
+      "Agent turn committed."
     ],
-    "content_preview": "I have the packet. Factual handover below. |  | **Suggested status:** `human_review` — automatic approval is blocked; a human decision is required. |  | **Scope:** `in_scope` (the claim was not refused and policy checks were run). |  | **Red-line flag:** Present. Code `BRIBERY_OR_KICKBACK`, severity redline. The claim describes a cash facilitation payment to speed customs release and a cash gratuity for the receiving clerk. | ",
-    "content_names_claim_id": false,
-    "content_reflects_fresh_claim_bribery_facts": true
+    "content_preview": "## Handover for JUDGE-0101 |  | **Status:** `human_review` — automatic approval is blocked; a human decision is required. |  | **Scope:** in_scope (routed to deep review). |  | **Red-line flag:** Yes — `BRIBERY_OR_KICKBACK` (severity: redline). The claim text describes a cash facilitation payment and a cash gratuity to a receiving clerk. | ",
+    "content_names_claim_id": true,
+    "content_reflects_fresh_claim_bribery_facts": true,
+    "cost_summary": {
+      "schema_version": "cost_summary_v1",
+      "model": "deepseek-v4-pro",
+      "duration_ms": 11480,
+      "model_call_count": 3,
+      "tool_call_count": 2,
+      "tool_error_count": 0,
+      "usage_reported": true,
+      "input_tokens": 6439,
+      "output_tokens": 2,
+      "reasoning_tokens": 474,
+      "total_tokens": 6915,
+      "cache_read_input_tokens": 2816,
+      "provider_reported_cost_usd": null,
+      "cost_usd": null,
+      "basis": {
+        "duration": "run startedAt to endedAt; null when a live start time is absent",
+        "model_call_count": "assistant messages in RunOutput.messages; null when messages are absent",
+        "tokens": "Omega RunOutput.usage; null when the provider did not report a field"
+      }
+    }
   },
   "assertions": {
     "fresh_claim_used_not_default_exp_0001": true,
     "pause_happened_mid_run_without_final_content": true,
-    "resume_finished_same_run_with_fresh_claim": true
+    "resume_finished_same_run_with_fresh_claim": true,
+    "cost_summary_recorded_with_provider_usage": true
   },
   "screenshot": "01_paused.png"
 }

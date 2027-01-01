@@ -1,0 +1,59 @@
+{
+  "ok": true,
+  "status": "ready",
+  "service": "evidencegate-console",
+  "version": "0.4.0",
+  "mode": "production",
+  "checked_at_utc": "2027-01-01T15:21:38.633096+00:00",
+  "checks": [
+    {
+      "name": "data_dir_writable",
+      "ok": true,
+      "required": true,
+      "detail": "D:\\赛程管理\\Future_AGI_Hacks\\evidence_gate_pilot_runtime\\prod_check_20270101T152124Z\\data is writable"
+    },
+    {
+      "name": "ledger_signing_key",
+      "ok": true,
+      "required": true,
+      "detail": "HMAC-SHA256 key id 2418441641a4 (environment)"
+    },
+    {
+      "name": "user_store",
+      "ok": true,
+      "required": true,
+      "detail": "2 enabled user(s), 1 reviewer(s)"
+    },
+    {
+      "name": "reviewer_available",
+      "ok": true,
+      "required": true,
+      "detail": "1 enabled reviewer(s)"
+    },
+    {
+      "name": "decision_ledger",
+      "ok": true,
+      "required": true,
+      "detail": "1 record(s), hash chain + HMAC verified"
+    },
+    {
+      "name": "secure_cookie",
+      "ok": true,
+      "required": true,
+      "detail": "Session cookie is Secure."
+    },
+    {
+      "name": "explicit_secret",
+      "ok": true,
+      "required": true,
+      "detail": "EVIDENCEGATE_SECRET_KEY is set."
+    }
+  ],
+  "ledger": {
+    "ok": true,
+    "records": 1,
+    "head_hash": "26dedbf187e2c9a656725fa01ffe0dce6217151a1351b71ae8bfc422925f0087",
+    "key_id": "2418441641a4",
+    "errors": []
+  }
+}

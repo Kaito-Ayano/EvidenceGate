@@ -8,6 +8,7 @@
     "agent": "tsx src/run.ts",
     "durable": "tsx src/durable.ts",
     "smoke": "tsx src/smoke.ts",
+    "check:cost": "tsx src/cost_summary_check.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

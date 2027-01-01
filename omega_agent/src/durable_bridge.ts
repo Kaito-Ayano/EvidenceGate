@@ -19,6 +19,7 @@ import {
 import { buildAgent, buildPrompt, resolveModel } from "./agent.ts";
 import { REPO_ROOT } from "./bridge.ts";
 import { claimDisplayId, parseReviewArgs } from "./cli_args.ts";
+import { buildCostSummary } from "./cost_summary.ts";
 
 const STORE_PATH = path.join(REPO_ROOT, "omega_agent", ".omega", "durable_runs.json");
 
@@ -54,6 +55,14 @@ function summarize(record: DurableRunRecord) {
       ok: row.ok,
       error: row.error,
     })),
+    cost_summary: buildCostSummary({
+      model: output?.modelSelection?.effective ?? process.env.OMEGA_MODEL ?? "unknown",
+      usage: output?.usage,
+      messages: output?.messages,
+      toolResults: output?.toolResults,
+      startedAt: record.startedAt,
+      endedAt: record.endedAt ?? record.updatedAt,
+    }),
   };
 }
 

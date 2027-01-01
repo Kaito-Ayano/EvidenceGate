@@ -1,0 +1,122 @@
+{
+  "generated_at_utc": "2027-01-01T15:21:38Z",
+  "environment_mode": "production",
+  "backend_bind": "127.0.0.1:8765",
+  "public_tls_listener": "https://127.0.0.1:8443",
+  "tls_proxy": {
+    "self_signed_local_certificate_used_for_check": true,
+    "public_host_preserved_for_same_origin_check": true
+  },
+  "roles": {
+    "reviewer": "prod.reviewer",
+    "operator": "prod.operator",
+    "separate_accounts": true
+  },
+  "readiness": {
+    "ok": true,
+    "checks": [
+      {
+        "name": "data_dir_writable",
+        "ok": true
+      },
+      {
+        "name": "ledger_signing_key",
+        "ok": true
+      },
+      {
+        "name": "user_store",
+        "ok": true
+      },
+      {
+        "name": "reviewer_available",
+        "ok": true
+      },
+      {
+        "name": "decision_ledger",
+        "ok": true
+      },
+      {
+        "name": "secure_cookie",
+        "ok": true
+      },
+      {
+        "name": "explicit_secret",
+        "ok": true
+      }
+    ]
+  },
+  "verification": {
+    "browser_ok": true,
+    "browser_problems": [],
+    "session_cookie": {
+      "present": true,
+      "secure": true,
+      "httpOnly": true,
+      "sameSite": "Strict",
+      "sessionScoped": false
+    },
+    "api_smoke_ok": true,
+    "raw_health_status": 200,
+    "ready_status": 200,
+    "unauthenticated_decisions_status": 401,
+    "review_without_csrf_status": 403,
+    "review_with_csrf_status": 200,
+    "ledger_verified": true,
+    "operator_record_decision_status": 403
+  },
+  "monitor": {
+    "baseline_no_alerts": true,
+    "tamper_alerts_observed": [
+      "csrf_failed",
+      "ledger_integrity_failed",
+      "readiness_failed"
+    ],
+    "readiness_failure_alerted": true,
+    "ledger_integrity_alerted": true,
+    "csrf_failure_alerted": true,
+    "after_restore_ok": true,
+    "after_restore_recovery_alert": true,
+    "after_restore_high_or_medium_alerts": 0
+  },
+  "backup_restore_drill": {
+    "backup_created": true,
+    "backup_file_names": [
+      "human_decisions_20270101T152137Z.json",
+      "manifest.json"
+    ],
+    "copied_to_separate_directory": true,
+    "copied_to_separate_volume": true,
+    "copy_volume": "E:",
+    "true_off_host_machine_copy": false,
+    "ledger_copy_digest_matches": true,
+    "tampered_ready_status": 503,
+    "tampered_verify_ledger_exit_code": 1,
+    "tampered_verify_ledger_ok": false,
+    "restore_exit_code": 0,
+    "restored_verify_ledger_exit_code": 0,
+    "restored_verify_ledger_ok": true,
+    "restored_head_matches_backup": true,
+    "restored_ready_status": 200,
+    "restored_readiness_ok": true
+  },
+  "rollback_drill": {
+    "trigger": "ledger integrity failure after tamper; /api/ready returned 503",
+    "action": "stopped writes, restored verified backup copy from separate volume E:, re-verified ledger and readiness",
+    "restored_head_matches_backup": true,
+    "service_ready_after_restore": true,
+    "true_off_host_machine_restore": false
+  },
+  "artifacts": {
+    "browser_verification": "docs/evidence/production_proxy/console_verification.json",
+    "api_smoke": "docs/evidence/production_proxy/api_smoke.json",
+    "readiness": "docs/evidence/production_proxy/readiness.json",
+    "readiness_after_restore": "docs/evidence/production_proxy/readiness_after_restore.json",
+    "monitor_baseline": "docs/evidence/production_proxy/monitor_baseline.json",
+    "monitor_tamper_cycle_1": "docs/evidence/production_proxy/monitor_tamper_cycle_1.json",
+    "monitor_tamper_cycle_2": "docs/evidence/production_proxy/monitor_tamper_cycle_2.json",
+    "monitor_after_restore": "docs/evidence/production_proxy/monitor_after_restore.json",
+    "monitor_alerts": "docs/evidence/production_proxy/monitor_alerts.jsonl",
+    "screenshots": "docs/evidence/production_proxy/screens/"
+  },
+  "ok": true
+}

@@ -142,7 +142,23 @@ Run **one** console process per data directory. Sessions are held in process mem
 
 Required readiness checks: data directory is writable; signing key exists (production requires the environment key); user store is readable; at least one enabled reviewer exists; the decision ledger verifies. Production also records explicit checks that the session cookie is `Secure` and the environment secret is set.
 
-Example monitoring loop (external monitor): alert on `/api/health` non-200, on `/api/ready` non-200 for two consecutive probes, and on TLS certificate expiry. Do not implement monitoring by logging in as a reviewer; public probes are enough.
+`console\monitor.py` implements the external monitoring loop without logging in as a reviewer. Run it from Task Scheduler, a systemd timer, or a separate monitoring host every 30–60 seconds:
+
+```powershell
+python console\monitor.py --once --fail-on-alert `
+  --base-url https://eg.example.org `
+  --data-dir D:\EvidenceGate\data `
+  --state-file D:\EvidenceGate\monitor\state.json `
+  --webhook-url https://hooks.example.org/<channel>
+```
+
+- Without `--data-dir`, it is a purely public probe: `/api/health` non-200 and two consecutive `/api/ready` failures raise alerts.
+- With `--data-dir` on the console host, it also verifies the local ledger and scans `audit_events.jsonl` for `login_failed` spikes, `login_throttled`, `csrf_failed`, `origin_rejected`, `access_denied` spikes and `internal_error`.
+- With `--ca-cert <pem>` it can trust a private CA for a rehearsal endpoint; production should normally use the system trust store.
+- Alerts are appended to `monitor_alerts.jsonl` beside the state file and, when `--webhook-url` or `EVIDENCEGATE_ALERT_WEBHOOK` is set, POSTed as a Slack-compatible payload. Use `--fail-on-alert` so a scheduler also records a non-zero exit.
+- The monitor never logs in, never reads passwords and never writes the ledger. Keep its state/alert files outside the repository checkout.
+
+The current production-mode rehearsal verifies the baseline clean cycle, ledger/readiness/CSRF alert drill and post-restore recovery in `docs/evidence/production_proxy/monitor_*.json` and `monitor_alerts.jsonl`.
 
 ## 7. Human-decision ledger operations
 
@@ -188,7 +204,7 @@ python console\ops.py backup --out D:\EvidenceGate\backups\2027-01-01T120000Z
 
 `--out` must be empty or absent; the CLI refuses to overwrite an existing backup directory. A backup contains the ledger file and a manifest with the ledger digest, record count, `head_hash`, `key_id` and a signed manifest. Back up `users.json` and your secret-manager entry separately. The secret key is **not** in the backup: without the same key, a restored ledger cannot verify.
 
-Schedule backups before and after maintenance, after every recorded decision that matters, and at least daily if the ledger changes. Copy backups off the console host; a backup on the same disk does not survive ransomware or disk loss.
+Schedule backups before and after maintenance, after every recorded decision that matters, and at least daily if the ledger changes. Copy backups off the console host; a backup on the same disk does not survive ransomware or disk loss. The rehearsal recorded in `docs/evidence/production_proxy/production_mode_verification.json` copies a backup to a separate volume (`E:`) and verifies its SHA-256 digest; that is a separate-volume drill on the same host, **not** a true second-machine restore. The pilot acceptance checklist keeps true off-host backup/restore as an open gate before real-data use.
 
 ### 7.5 Restore
 
@@ -197,13 +213,14 @@ python console\ops.py restore D:\EvidenceGate\backups\2027-01-01T120000Z --yes
 python console\ops.py verify-ledger
 ```
 
-Restore validates the manifest, file digest, record chain, `chain_head` and HMAC with the configured key before replacing the live ledger. It keeps the previous live file as `human_decisions.pre_restore_<UTC>.json` so an operator can inspect it. Without `--yes` the command only prints a warning and exits 2.
+Restore validates the manifest, file digest, record chain, `chain_head` and HMAC with the configured key before replacing the live ledger. It keeps the previous live file as `human_decisions.pre_restore_<UTC>.json` so an operator can inspect it. Without `--yes` the command only prints a warning and exits 2. The 2027-01-01 rollback/tamper drill tampered the live ledger, confirmed `/api/ready` returned 503 and monitor raised `ledger_integrity_failed`/`readiness_failed`, then restored the verified backup from the separate-volume copy, matched `head_hash` and returned readiness to 200; see `docs/evidence/production_proxy/production_mode_verification.json`.
 
 ## 8. Routine operations
 
 - **Password reset:** `python console\ops.py set-password --username <name>`; the user's existing sessions are invalidated on next request because the session record no longer matches the user's stored password state. In practice, ask the user to sign in again.
 - **Disable / re-enable:** `python console\ops.py disable-user --username <name>` and `enable-user`. Disabling takes effect on the next request.
-- **Audit events:** `audit_events.jsonl` receives `login_succeeded`, `login_failed`, `login_throttled`, `logout`, `access_denied`, `decision_recorded`, `internal_error`, `server_started` and `server_stopped`. Passwords and raw session tokens are never written. The console does not rotate this file; use your log shipper or copy-truncate rotation during a maintenance window, and never rotate `human_decisions.json` by truncation.
+- **Audit events:** `audit_events.jsonl` receives `login_succeeded`, `login_failed`, `login_throttled`, `logout`, `access_denied`, `csrf_failed`, `origin_rejected`, `decision_recorded`, `internal_error`, `server_started` and `server_stopped`. Passwords and raw session tokens are never written. The console does not rotate this file; use your log shipper or copy-truncate rotation during a maintenance window, and never rotate `human_decisions.json` by truncation.
+- **Pilot feedback:** record every pilot issue with `python console\feedback.py add` using its `trace_id`, `run_id`, packet hash and failure category; triage it to a root-cause category and link an eval case before marking it `fixed` or `verified`; export eval-ready records with `python console\feedback.py export --only-eval-ready`. See `docs/pilot_acceptance.md` for the weekly review and exit criteria.
 - **Key rotation:** there is no automatic re-signing tool. Rotating `EVIDENCEGATE_SECRET_KEY` breaks verification of every existing record. Plan rotation as an explicit archival step: export the old ledger and old key to restricted archival storage, then start a new ledger with the new key and document the cut-over. Backups remain restorable only with the key that signed them.
 - **Upgrades:** stop the console, back up the data directory, deploy the new code, run the full test suite, then start the console and check `/api/ready` and `verify-ledger`. Do not run two versions against the same data directory.
 - **Cleanup:** do not delete `human_decisions.pre_restore_*.json`, backups or `audit_events.jsonl` without a retention policy. The development `audit_signing.key` is not used in production.
@@ -237,15 +254,20 @@ Take the host off the network, preserve the data directory and logs, rotate the 
 - The console accepts synthetic DemoCo fixtures and caller-supplied claim JSON. A live Omega run sends claim text to the configured model provider; do not put client personal data into the console without a data-processing review.
 - The static UI uses a single-file inline script/style design, so the CSP allows `'unsafe-inline'`; `frame-ancestors 'none'` and `X-Frame-Options: DENY` block framing, and all dynamic HTML is escaped in `console/index.html`, but this is not a substitute for a full XSS audit.
 - The browser verification scripts require `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for an enabled account. `verify_durable_live.mjs` requires an `operator` account and a configured live model; `verify_console.mjs` requires a `reviewer` account and writes test decisions to the data directory you point it at. Never run them against the production data directory.
+- The monitor script and alert drill are implemented and tested, but a real production paging channel and installed 60-second scheduler are deployment responsibilities; the rehearsal used a local self-signed TLS certificate and separate-volume backup copy on the same host, not a true second machine.
+- Provider token usage is captured in `cost_summary_v1`; the gateway does not currently return `cost_usd`, so cost stays `null` until reconciled against provider billing.
 
 ## 11. Verification checklist before go-live
 
-- [ ] `python -m unittest discover -s tests` passes (59 tests in v0.4.0).
+- [ ] `python -m unittest discover -s tests` passes (67 tests in the current build).
 - [ ] `EVIDENCEGATE_ENV=production`, `EVIDENCEGATE_SECRET_KEY` set from a secret manager, `EVIDENCEGATE_DATA_DIR` outside the repository.
 - [ ] One enabled `reviewer`, one enabled `operator`, no shared accounts; passwords at least 12 characters, stored hashed.
 - [ ] Console bound to loopback behind TLS proxy; proxy preserves `Host`; `Secure` cookie observed in the browser.
 - [ ] `ops.py readiness --json` returns `ok: true`; `/api/health` and `/api/ready` return 200 through the proxy.
-- [ ] `verify-ledger` passes; backup created, copied off-host and test-restored with the same key.
+- [ ] `verify-ledger` passes; backup created, copied to a second machine or protected object storage, and test-restored with the same key.
 - [ ] `audit_events.jsonl` receives events and is covered by log retention.
 - [ ] Browser check on a non-production data directory passes with a reviewer account; `/api/decisions` without a session returns 401; a viewer or operator session receives 403 on `POST /api/decisions/record`; missing CSRF token receives 403.
+- [ ] `console\monitor.py` is scheduled every 30–60 seconds; baseline cycle is clean; a test alert reaches the real paging channel; ledger/readiness/CSRF alert drill is recorded.
+- [ ] `console\feedback.py` has a named owner; the first pilot issue can be added with `trace_id`, `run_id`, packet hash and failure category, triaged and linked to an eval case.
+- [ ] `docs/pilot_acceptance.md` is signed, including the open gates for true off-host backup and provider cost reconciliation.
 - [ ] Incident contacts and the restore procedure in section 9 are understood by the on-call operator.

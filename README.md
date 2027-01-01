@@ -16,11 +16,11 @@ Every claim ends in an inspectable **evidence packet** with a plain-English code
 | **Who it is for** | Finance, internal audit, internal control and risk reviewers who must decide whether a finance claim can move forward. |
 | **What it does** | Turns a claim into one inspectable evidence packet: controlled sources, policy red lines, missing evidence, a named human decision and the next step. |
 | **Why it is different** | The model handles language; deterministic code applies the rules. No packet can auto-approve a claim. |
-| **Current release** | v0.4.0 single-tenant, self-hosted Live Console, hardened for a controlled pilot: session login, RBAC, CSRF protection, tamper-evident decision ledger, backup/restore and readiness probes. |
-| **Proof** | 59/59 Python tests · authenticated browser verification · live durable pause/resume re-verified after the login gate · 20/20 contract checks |
+| **Current release** | v0.4.0 single-tenant, self-hosted Live Console plus the current production-hardening changes: session login, RBAC, CSRF protection, tamper-evident decision ledger, backup/restore, readiness probes, external monitor, cost summary and pilot feedback loop. |
+| **Proof** | 67/67 Python tests · production-mode TLS proxy rehearsal · authenticated browser verification · live durable pause/resume with provider-reported cost summary · monitor and backup/rollback drill · 20/20 contract checks |
 | **Boundary** | Synthetic DemoCo data only. Pre-audit assistance, not a statutory audit opinion, tax advice, legal advice, qualified electronic signature or multi-tenant SaaS. |
 
-**Quick routes:** [Canonical cases](#three-canonical-cases) · [Self-hosted console](#self-hosted-live-console-production-hardened-v040) · [Verification record](#verification-recorded-in-this-build) · [Production runbook](docs/production_runbook.md) · [Threat model](docs/threat_model.md)
+**Quick routes:** [Canonical cases](#three-canonical-cases) · [Self-hosted console](#self-hosted-live-console-production-hardened-v040) · [Pilot acceptance checklist](docs/pilot_acceptance.md) · [Verification record](#verification-recorded-in-this-build) · [Production runbook](docs/production_runbook.md) · [Threat model](docs/threat_model.md)
 
 ## Why this exists
 
@@ -130,13 +130,16 @@ evidence-gate/
 │   ├── src/run.ts              # single live Omega run
 │   ├── src/durable.ts          # file-backed durable start, pause, resume, status
 │   ├── src/durable_bridge.ts   # long-lived JSON-lines bridge for the local console
+│   ├── src/cost_summary.ts     # cost_summary_v1: token usage, duration, model/tool counts
 │   └── src/smoke.ts            # keyless Omega smoke test
 ├── console/                    # self-hosted operator console (HTML + stdlib bridge)
 │   ├── index.html              # five-page authenticated console, no external assets
 │   ├── server.py               # API bridge: login, RBAC, CSRF, security headers, health/readiness
 │   ├── ops.py                  # operator CLI: users, verify/migrate ledger, backup, restore, readiness
+│   ├── monitor.py              # external health/readiness/ledger/audit monitor and webhook alerter
+│   ├── feedback.py             # pilot feedback capture, triage gate and eval-ready export
 │   └── verify_*.mjs            # CDP browser verification scripts (credentials via env)
-├── tests/                      # 59 Python regression and production-security tests
+├── tests/                      # 67 Python regression, security, monitor and feedback tests
 ├── examples/                   # fresh claim JSON and a sample packet
 ├── reports/                    # evaluation and verification reports from this build
 ├── docs/                       # course grounding, production runbook, threat model, demo plan and evidence
@@ -220,7 +223,7 @@ Copy-Item .env.example .env   # then fill local values; .env is gitignored
 npm run agent -- --claim-file ../examples/claim_unseen_missing_standard.json
 ```
 
-A verified live tool-calling run against a real model is recorded in [`reports/live_omega_run.json`](reports/live_omega_run.json). It calls `review_claim` over the Omega tool gate and returns `insufficient_basis` for the missing `IFRS 15` controlled basis; automatic approval stays blocked and the human decision stays required.
+A verified live tool-calling run against a real model is recorded in [`reports/live_omega_run.json`](reports/live_omega_run.json). It reviews unseen claim `JUDGE-0001` through `review_claim` and returns `human_signoff_candidate` while automatic approval stays blocked and the human decision stays required. The same report includes `cost_summary_v1`: 2 model calls, 1 tool call, 3,483 total tokens and 10.9 s duration from the provider-reported usage; USD cost is reported as `null` rather than estimated because this gateway does not return a price.
 
 Other inputs:
 
@@ -250,7 +253,7 @@ npm run durable -- resume --run-id <id>
 
 EvidenceGate ships with a self-hosted operator console. It keeps the tactical shell of the earlier QwenPaw board and supports light and dark themes, but the pages are not a static walkthrough: state, packet output, durable runs, evidence and human decisions come from the local bridge and the existing EvidenceGate runtime. Version 0.4.0 adds session authentication, role-based access control, CSRF protection, a tamper-evident human-decision ledger, backup/restore, health and readiness probes, and an operator CLI.
 
-**Production status: ready for a controlled single-tenant pilot, not a full enterprise deployment.** The evidence base now includes authenticated browser verification and an authenticated live durable pause/resume re-run after the login gate. The remaining boundaries are explicit: no real-user trial, no independent penetration test, no SSO/MFA, no multi-tenant isolation, no WORM or external timestamping and no live production alerting. See the [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md).
+**Production status: ready for a controlled single-tenant pilot, not a full enterprise deployment.** The evidence base now includes authenticated browser verification, an authenticated live durable pause/resume re-run, a production-mode TLS proxy rehearsal with `Secure` cookies and separate reviewer/operator accounts, an external monitor alert drill, and a backup/restore rollback drill copied to a separate volume. The remaining boundaries are explicit: no real-user trial, no independent penetration test, no SSO/MFA, no multi-tenant isolation, no WORM or external timestamping, no true second-host backup/restore yet, and the production paging channel and monitor scheduler still need installation. The [pilot acceptance checklist](docs/pilot_acceptance.md) lists every entry gate and the remaining open items. See also the [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md).
 
 ```powershell
 # from the repository root; the console uses the standard library only
@@ -293,6 +296,23 @@ The visual shell is a deliberate design choice, not a course-derived requirement
 Local users live in `EVIDENCEGATE_DATA_DIR/users.json`; passwords are salted PBKDF2-HMAC-SHA256 hashes (600,000 iterations, minimum 12 characters). Sessions are random tokens stored only as SHA-256 digests in process memory (`HttpOnly`, `SameSite=Strict`, production `Secure`, default TTL 8 h); a password reset or disabled account invalidates existing sessions. Login failures are throttled (5 per 300 s by default) and written to `audit_events.jsonl` without passwords or raw tokens. Every authenticated POST requires the per-session `X-CSRF-Token` header and a same-origin `Origin`; security headers include CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `X-Request-Id`.
 
 Operator CLI (`python console\ops.py ...`): `add-user`, `set-password`, `list-users`, `disable-user`, `enable-user`, `verify-ledger`, `migrate-ledger`, `backup --out <empty-dir>`, `restore <backup-dir> --yes`, `readiness [--json]`. `GET /api/health` is a public liveness probe; `GET /api/ready` is a sanitised public readiness probe (200 ready / 503 not ready, no paths or counts); `ops.py readiness --json` gives the full diagnostic report.
+
+Pilot operations CLI:
+
+```powershell
+# external probe loop; add --webhook-url or EVIDENCEGATE_ALERT_WEBHOOK for paging
+python console\monitor.py --once --base-url https://eg.example.org `
+  --data-dir D:\EvidenceGate\data --state-file D:\EvidenceGate\monitor\state.json
+
+# every pilot issue keeps trace_id, run_id, packet hash and failure category together
+python console\feedback.py add --summary "..." --trace-id trace_... --run-id durable_run_... `
+  --packet-hash <hex> --category rag --severity high --reporter pilot.reviewer
+python console\feedback.py triage --id FB-... --status triaged --root-cause-category rag --owner evidence.owner
+python console\feedback.py triage --id FB-... --status fixed --eval-case-id EVAL-FB-001
+python console\feedback.py export --only-eval-ready --out D:\EvidenceGate\pilot\eval_queue.json
+```
+
+`monitor.py` writes JSONL alerts, can deliver a Slack-compatible webhook payload, and exits non-zero with `--fail-on-alert` for scheduled runs. `feedback.py` refuses to mark an issue `triaged` without a root-cause category and refuses `fixed`/`verified` without a linked eval case. See [`docs/pilot_acceptance.md`](docs/pilot_acceptance.md) for the full pilot checklist and remaining open gates.
 
 ### Human-decision ledger v2
 
@@ -383,9 +403,11 @@ There is no answer key in the packet path. The core does not read `expected_stat
 
 | Check | Result |
 | --- | --- |
-| Python unit tests | 59 passed (including 19 production-security tests: auth/RBAC, login throttling, ledger hash chain/HMAC, legacy migration, backup/restore and fail-closed HTTP readiness) |
+| Python unit tests | 67 passed (including production-security tests for auth/RBAC, login throttling, ledger hash chain/HMAC, legacy migration, backup/restore and fail-closed HTTP readiness; plus monitor and pilot feedback tests) |
 | Authenticated browser verification | passed on 2027-01-01 with a reviewer account: login gate shown first, unauthenticated `/api/decisions` returns 401, security headers present, reviewer field read-only, explicit choice required, signed record has `record_hash` + `HMAC-SHA256`, ledger verifies; report in `docs/evidence/live_console_verification.json` |
-| Authenticated live durable pause/resume | passed on 2027-01-01 with an enabled `operator` account: fresh claim `JUDGE-0101` paused mid-run with six checkpoints and no final content, then resumed on the same run id to `succeeded`; report in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json) |
+| Authenticated live durable pause/resume | passed on 2027-01-01 with an enabled `operator` account: fresh claim `JUDGE-0101` paused mid-run with six checkpoints and no final content, then resumed on the same run id to `succeeded` with provider-reported `cost_summary_v1`; report in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json) |
+| Production-mode TLS proxy rehearsal | passed on 2027-01-01: `EVIDENCEGATE_ENV=production`, separate reviewer/operator accounts, `Secure`/`HttpOnly`/`SameSite=Strict` cookie, CSRF 403 without token and 200 with token, operator decision 403, readiness all true; report in [`docs/evidence/production_proxy/production_mode_verification.json`](docs/evidence/production_proxy/production_mode_verification.json) |
+| External monitor and backup/rollback drill | baseline cycle clean; tampered ledger produced `ledger_integrity_failed`, `readiness_failed` after two consecutive probes and `csrf_failed`; backup copied to `E:` verified by SHA-256, restored to matching `head_hash`, readiness returned 200 and monitor recovery fired; reports in `docs/evidence/production_proxy/monitor_*.json` and `production_mode_verification.json` |
 | Operator CLI smoke test | passed: `add-user`, `list-users`, `verify-ledger`, `backup`, `restore --yes`, `readiness --json` against an isolated verification data directory |
 | Bundled synthetic gold cases | 15, all passed |
 | Unseen-input examples | 5, all passed through intended statuses |
@@ -395,6 +417,7 @@ There is no answer key in the packet path. The core does not read `expected_stat
 | Omega TypeScript typecheck | passed |
 | Omega keyless smoke test | passed (tool registry, unseen input, echo runtime) |
 | Omega live model tool-calling | passed with real gateway model; report in `reports/live_omega_run.json` |
+| Omega cost summary | `npm run check:cost` passed; live run reports `cost_summary_v1` with 2 model calls, 1 tool call, 3,483 tokens, 10.9 s and `cost_usd: null` (provider did not report a price) |
 | Future AGI Observe trace (self-hosted) | trace `326f0f44-7df4-4551-a92f-dab1f95cb5ea`: `evidence_gate.review` (agent, OK, 21 ms) → `evidence_gate.deterministic_packet` (chain, OK, 20 ms); report and screenshots in `reports/observe_trace_run.json` and `docs/evidence/` |
 | Omega durable paused/resume storage check | passed with keyless echo provider; live model run requires `OMEGA_MODEL` |
 

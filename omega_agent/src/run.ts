@@ -2,6 +2,7 @@ import path from "node:path";
 import { runAgent } from "@future-agi/omega-core";
 import { buildAgent, buildPrompt, resolveModel } from "./agent.ts";
 import type { ReviewInput } from "./bridge.ts";
+import { buildCostSummary } from "./cost_summary.ts";
 
 function parseArgs(argv: string[]): ReviewInput & { model?: string } {
   const input: ReviewInput & { model?: string } = {};
@@ -62,10 +63,12 @@ async function main(): Promise<void> {
     );
     process.exit(2);
   }
+  const startedAt = new Date();
   const result = await runAgent(buildAgent(setup.model), buildPrompt(parsed), {
     ...(setup.providers ? { providers: setup.providers } : {}),
     run: { maxToolCalls: 4 },
   });
+  const endedAt = new Date();
   const reviewCalls = result.toolResults.filter((row) => row.name === "review_claim");
   const reviewOk = reviewCalls.some((row) => row.ok);
   const output = {
@@ -79,6 +82,14 @@ async function main(): Promise<void> {
       content: row.content,
     })),
     tool_gate_ok: reviewOk,
+    cost_summary: buildCostSummary({
+      model: setup.model,
+      usage: result.usage,
+      messages: result.messages,
+      toolResults: result.toolResults,
+      startedAt,
+      endedAt,
+    }),
   };
   console.log(JSON.stringify(output, null, 2));
   if (!reviewOk) {

@@ -19,18 +19,24 @@ import path from "node:path";
 
 const CDP_PORT = process.env.CDP_PORT || "9224";
 const BASE_URL = process.env.CONSOLE_URL || "http://127.0.0.1:8765";
+const TARGET_HOST = new URL(BASE_URL).host;
 const VERIFY_USER = process.env.CONSOLE_USERNAME || "";
 const VERIFY_PASSWORD = process.env.CONSOLE_PASSWORD || "";
 if (!VERIFY_USER || !VERIFY_PASSWORD) {
   throw new Error("Set CONSOLE_USERNAME and CONSOLE_PASSWORD for an enabled reviewer account before running this browser verification.");
 }
-const OUT_DIR = path.resolve(process.cwd(), "docs", "evidence", "live_console_verify");
+const OUT_DIR = path.resolve(process.cwd(), process.env.VERIFY_OUT_DIR || path.join("docs", "evidence", "live_console_verify"));
+const EVIDENCE_JSON = path.resolve(
+  process.cwd(),
+  process.env.VERIFY_JSON || path.join("docs", "evidence", "live_console_verification.json"),
+);
 mkdirSync(OUT_DIR, { recursive: true });
+mkdirSync(path.dirname(EVIDENCE_JSON), { recursive: true });
 
 const targets = await (await fetch(`http://127.0.0.1:${CDP_PORT}/json/list`)).json();
-const target = targets.find((item) => item.type === "page" && item.url.includes("127.0.0.1:8765"));
+const target = targets.find((item) => item.type === "page" && item.url.includes(TARGET_HOST));
 if (!target) {
-  throw new Error("No console page target found on the CDP endpoint. Open http://127.0.0.1:8765/ in the debug Chrome first.");
+  throw new Error(`No console page target found on the CDP endpoint for ${TARGET_HOST}. Open ${BASE_URL}/ in the debug Chrome first.`);
 }
 
 const ws = new WebSocket(target.webSocketDebuggerUrl);
@@ -147,14 +153,29 @@ await waitFor(
 );
 
 const checks = {};
+checks.environment = {
+  baseUrl: BASE_URL,
+  transport: new URL(BASE_URL).protocol.replace(":", ""),
+};
 checks.auth = await ev(`(() => ({
   loginGateWasVisible: true,
   signedInChip: document.querySelector('#chipUser')?.innerText || '',
   logoutVisible: Boolean(document.querySelector('#logoutBtn')?.classList.contains('visible')),
 }))()`);
+const allCookies = await send("Network.getAllCookies");
+const sessionCookie = (allCookies.cookies || []).find((cookie) => cookie.name === "eg_session");
 checks.security = {
   unauthenticatedDecisionsStatus: (await fetch(`${BASE_URL}/api/decisions`)).status,
   healthStatus: (await fetch(`${BASE_URL}/api/health`)).status,
+  sessionCookie: sessionCookie
+    ? {
+        present: true,
+        secure: Boolean(sessionCookie.secure),
+        httpOnly: Boolean(sessionCookie.httpOnly),
+        sameSite: sessionCookie.sameSite || null,
+        sessionScoped: Boolean(sessionCookie.session),
+      }
+    : { present: false, secure: false, httpOnly: false, sameSite: null, sessionScoped: false },
 };
 const healthResponse = await fetch(`${BASE_URL}/api/health`);
 checks.security.hasNoSniff = healthResponse.headers.get("x-content-type-options") === "nosniff";
@@ -320,7 +341,7 @@ const evidenceJson = JSON.stringify(checks, null, 2)
   .replaceAll(os.hostname(), "local-workstation")
   .replaceAll(os.hostname().toUpperCase(), "LOCAL-WORKSTATION");
 writeFileSync(
-  path.join(process.cwd(), "docs", "evidence", "live_console_verification.json"),
+  EVIDENCE_JSON,
   `${evidenceJson}\n`,
   "utf8",
 );

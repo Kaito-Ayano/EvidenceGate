@@ -419,6 +419,9 @@ class ConsoleProductionTests(unittest.TestCase):
         self.assertEqual(bad_status, 401)
         self.assertEqual(bad_body["error"]["code"], "INVALID_CREDENTIALS")
         cookie, csrf, _ = self._login("reviewer.one")
+        csrf_status, csrf_body, _ = self._request("POST", "/api/review", {"claim_id": "EXP-0001"}, cookie=cookie)
+        self.assertEqual(csrf_status, 403)
+        self.assertEqual(csrf_body["error"]["code"], "CSRF_INVALID")
         status, body, headers = self._request("POST", "/api/auth/logout", {}, cookie=cookie, csrf=csrf)
         self.assertEqual(status, 200)
         self.assertFalse(body["authenticated"])
@@ -431,6 +434,8 @@ class ConsoleProductionTests(unittest.TestCase):
         self.assertIn("login_failed", names)
         self.assertIn("login_succeeded", names)
         self.assertIn("logout", names)
+        self.assertIn("origin_rejected", names)
+        self.assertIn("csrf_failed", names)
         self.assertNotIn(PASSWORD, log_path.read_text(encoding="utf-8"))
 
     def test_tampered_ledger_fails_closed_on_api_and_readiness(self) -> None:

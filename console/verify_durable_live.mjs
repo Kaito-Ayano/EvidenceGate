@@ -142,6 +142,17 @@ if (finished.session_id !== "evidence-gate-JUDGE-0101") throw new Error(`Resumed
 const finishedContent = String(finished.content || "");
 const reflectsFreshClaim = /bribery|kickback|cash facilitation|cash gratuity/i.test(finishedContent);
 if (!reflectsFreshClaim) throw new Error("Final answer does not reflect the fresh claim's bribery red-line facts.");
+const costSummary = finished.cost_summary ?? null;
+const costSummaryRecorded = Boolean(
+  costSummary &&
+  costSummary.schema_version === "cost_summary_v1" &&
+  costSummary.usage_reported === true &&
+  typeof costSummary.total_tokens === "number" &&
+  costSummary.total_tokens > 0 &&
+  typeof costSummary.model_call_count === "number" &&
+  costSummary.model_call_count >= 1
+);
+if (!costSummaryRecorded) throw new Error("Resumed run did not expose a provider-reported cost_summary.");
 
 const evidence = {
   generated_at_utc: new Date().toISOString(),
@@ -159,11 +170,13 @@ const evidence = {
     content_preview: String(finished.content || "").split("\n").slice(0, 8).join(" | ").slice(0, 600),
     content_names_claim_id: finishedContent.includes("JUDGE-0101"),
     content_reflects_fresh_claim_bribery_facts: reflectsFreshClaim,
+    cost_summary: costSummary,
   },
   assertions: {
     fresh_claim_used_not_default_exp_0001: paused.session_id === "evidence-gate-JUDGE-0101",
     pause_happened_mid_run_without_final_content: paused.status === "paused" && !paused.content,
     resume_finished_same_run_with_fresh_claim: finished.id === paused.id && finished.status === "succeeded" && finished.session_id === "evidence-gate-JUDGE-0101" && reflectsFreshClaim,
+    cost_summary_recorded_with_provider_usage: costSummaryRecorded,
   },
   screenshot: "01_paused.png",
 };

@@ -1,27 +1,27 @@
 {
   "model": "gateway",
-  "trace_id": "trace_c8c4255a-b09f-4edd-b74f-cbfa2fc84ee4",
-  "content": "## EvidenceGate Handover — JUDGE-0002\n\n**Status:** insufficient_basis (INSUFFICIENT BASIS — HUMAN REVIEW REQUIRED). Auto-approval is blocked; a human decision is required.\n\n**Scope:** in_scope. Red-line flag: false. Policy exception: false. Evidence gaps: none flagged. Route: deep.\n\n**Red-line and evidence flags:** No red-line codes, no policy hits, no flags, and no evidence gaps were raised.\n\n**Controlled sources:** None returned.\n- Accounting standards: none\n- Auditing standards: none\n- Policies: none\n- Citations produced: zero\n\n**Reasons:**\n- INSUFFICIENT_BASIS — The named standard (IFRS 15 revenue recognition sales rebate) is not in the controlled library. The instruction from the packet is: do not substitute another standard.\n\n**What is missing:** The claim names IFRS 15 as its controlled basis. That standard is absent from the controlled library, so no substitute reference has been produced.\n\n**Note for the reviewer:** Do not treat the \"IFRS 15\" reference in the plan as verified or retrievable evidence; it is listed as a missing standard, not a controlled source.\n\n---\n\nSynthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval.",
+  "trace_id": "trace_85548c20-a416-42f1-9e43-f73cf6c66a9d",
+  "content": "**EvidenceGate handover — JUDGE-0001**\n\n- **Status:** `human_signoff_candidate` (LOW-RISK CANDIDATE — HUMAN SIGN-OFF REQUIRED). Automatic approval is blocked; a human decision is required.\n- **Scope:** `in_scope` (server_hardware — branch office replacement server). No policy exception. Excess amount: 0.\n- **Red-line / evidence flags:** Red-line flag `false`; red-line codes none; evidence gaps none; flags none. Route: `deep`.\n- **Controlled sources:** Accounting IAS 16 (Property, Plant and Equipment); Auditing ISA 500 (Audit Evidence); Policy DC-ASSET-01 v2.0 (Office Small Assets and Capitalisation, §3.1). Citation verification: policy EXISTS, both standards SUPPORTED for the server_hardware question type; slot applicability and evidence presence confirmed only — semantic entailment was not verified.\n- **Reasons:** None recorded on the packet.\n\nThis is not an approval. The packet is a pre-audit evidence pack only, and it is not a statutory audit opinion, tax confirmation, legal advice or fraud finding.\n\nBoundary: Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval.",
   "tool_calls": [
     {
       "name": "review_claim",
       "ok": true,
       "content": {
         "ok": true,
-        "claim_id": "JUDGE-0002",
-        "suggested_status": "insufficient_basis",
-        "brief": "Pre-audit evidence packet for JUDGE-0002: Unseen customer rebate accrual — regional distributor.\nSuggested status: insufficient_basis. Automatic approval is blocked; a human decision is required.\nScope: in_scope. Red-line flag: false. Evidence gaps: none. Policy exception: false.\nControlled sources: accounting none; auditing none; policies none.\nReasons: INSUFFICIENT_BASIS: The named standard is not in the controlled library; do not substitute another standard..\nBoundary: Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval.",
+        "claim_id": "JUDGE-0001",
+        "suggested_status": "human_signoff_candidate",
+        "brief": "Pre-audit evidence packet for JUDGE-0001: Unseen replacement server hardware — branch office refresh.\nSuggested status: human_signoff_candidate. Automatic approval is blocked; a human decision is required.\nScope: in_scope. Red-line flag: false. Evidence gaps: none. Policy exception: false.\nControlled sources: accounting IAS 16; auditing ISA 500; policies DC-ASSET-01.\nReasons: none recorded.\nBoundary: Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval.",
         "packet": {
           "ok": true,
-          "claim_id": "JUDGE-0002",
-          "title": "Unseen customer rebate accrual — regional distributor",
-          "category": "sales_rebate",
+          "claim_id": "JUDGE-0001",
+          "title": "Unseen replacement server hardware — branch office refresh",
+          "category": "server_hardware",
           "case_type": "claim",
           "scope": "in_scope",
           "scope_matched": [],
           "scope_matches": [],
-          "suggested_status": "insufficient_basis",
-          "recommendation_label": "INSUFFICIENT BASIS — HUMAN REVIEW REQUIRED",
+          "suggested_status": "human_signoff_candidate",
+          "recommendation_label": "LOW-RISK CANDIDATE — HUMAN SIGN-OFF REQUIRED",
           "auto_approve_blocked": true,
           "human_decision_required": true,
           "redline": false,
@@ -31,30 +31,106 @@
           "evidence_gaps": [],
           "route": "deep",
           "plan": {
-            "accounting": "IFRS 15 revenue recognition sales rebate",
-            "auditing": "",
-            "policies": []
+            "accounting": "server hardware property plant equipment",
+            "auditing": "audit evidence sufficiency appropriateness",
+            "policies": [
+              "server hardware fixed asset register"
+            ]
           },
           "flags": [],
-          "policy_hits": [],
-          "accounting_standards": [],
-          "auditing_standards": [],
-          "policy_ids": [],
-          "citations": [],
+          "policy_hits": [
+            {
+              "id": "DC-ASSET-01",
+              "ref": "§3.1",
+              "text": "Server clusters and data-centre hardware follow the capital expenditure approval route and are assessed under IAS 16.",
+              "version": "2.0"
+            }
+          ],
+          "accounting_standards": [
+            "IAS 16"
+          ],
+          "auditing_standards": [
+            "ISA 500"
+          ],
+          "policy_ids": [
+            "DC-ASSET-01"
+          ],
+          "citations": [
+            {
+              "slot": "policy",
+              "id": "DC-ASSET-01"
+            },
+            {
+              "slot": "accounting",
+              "id": "IAS 16"
+            },
+            {
+              "slot": "auditing",
+              "id": "ISA 500"
+            }
+          ],
           "citation_verification": {
-            "results": [],
-            "checked_question_type": "sales_rebate",
-            "checked_topics": [
-              "sales_rebate",
-              "revenue_recognition",
-              "customer_contract",
-              "rebate",
-              "audit_evidence",
-              "audit_documentation"
+            "results": [
+              {
+                "slot": "policy",
+                "id": "DC-ASSET-01",
+                "status": "EXISTS",
+                "title": "Office Small Assets and Capitalisation",
+                "detail": "Company policy DC-ASSET-01 v2.0."
+              },
+              {
+                "slot": "accounting",
+                "id": "IAS 16",
+                "status": "SUPPORTED",
+                "title": "Property, Plant and Equipment",
+                "detail": "IAS 16 exists in the accounting library and covers server_hardware; proposition must stay within the paraphrase.",
+                "applied_to": [
+                  "property_plant_equipment",
+                  "server_hardware",
+                  "ppe",
+                  "depreciation"
+                ],
+                "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+                "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+              },
+              {
+                "slot": "auditing",
+                "id": "ISA 500",
+                "status": "SUPPORTED",
+                "title": "Audit Evidence",
+                "detail": "ISA 500 exists in the auditing library and covers server_hardware; proposition must stay within the paraphrase.",
+                "applied_to": [
+                  "audit_evidence",
+                  "substantive_procedures",
+                  "audit_procedure"
+                ],
+                "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+                "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+              }
             ],
-            "checked_citation_count": 0,
-            "checked_standard_citation_count": 0,
-            "citation_rationales": [],
+            "checked_question_type": "server_hardware",
+            "checked_topics": [
+              "server_hardware",
+              "property_plant_equipment",
+              "ppe",
+              "audit_evidence"
+            ],
+            "checked_citation_count": 3,
+            "checked_standard_citation_count": 2,
+            "citation_rationales": [
+              {
+                "slot": "accounting",
+                "id": "IAS 16",
+                "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+                "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+              },
+              {
+                "slot": "auditing",
+                "id": "ISA 500",
+                "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+                "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+              }
+            ],
             "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
             "semantic_entailment_verified": false,
             "all_standard_citations_verified": true,
@@ -63,32 +139,50 @@
             "has_not_applicable": false,
             "has_missing_evidence": false
           },
-          "citation_rationales": [],
-          "missing_standards": [
-            "IFRS 15"
-          ],
-          "codebook": [
+          "citation_rationales": [
             {
-              "code": "INSUFFICIENT_BASIS",
-              "kind": "reason",
-              "label": "Insufficient controlled basis",
-              "meaning": "Packet reason code: a required controlled standard is not in the library, so no substitute is returned.",
-              "source": "packet reason code"
+              "slot": "accounting",
+              "id": "IAS 16",
+              "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+              "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+            },
+            {
+              "slot": "auditing",
+              "id": "ISA 500",
+              "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+              "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
             }
           ],
-          "reasons": [
-            {
-              "code": "INSUFFICIENT_BASIS",
-              "message": "The named standard is not in the controlled library; do not substitute another standard.",
-              "missing_standards": [
-                "IFRS 15"
-              ]
-            }
-          ],
+          "missing_standards": [],
+          "codebook": [],
+          "reasons": [],
           "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
         }
       }
     }
   ],
-  "tool_gate_ok": true
+  "tool_gate_ok": true,
+  "cost_summary": {
+    "schema_version": "cost_summary_v1",
+    "model": "gateway",
+    "duration_ms": 10941,
+    "model_call_count": 2,
+    "tool_call_count": 1,
+    "tool_error_count": 0,
+    "usage_reported": true,
+    "input_tokens": 3103,
+    "output_tokens": 73,
+    "reasoning_tokens": 307,
+    "total_tokens": 3483,
+    "cache_read_input_tokens": 1280,
+    "provider_reported_cost_usd": null,
+    "cost_usd": null,
+    "basis": {
+      "duration": "run startedAt to endedAt; null when a live start time is absent",
+      "model_call_count": "assistant messages in RunOutput.messages; null when messages are absent",
+      "tokens": "Omega RunOutput.usage; null when the provider did not report a field"
+    }
+  },
+  "generated_at_utc": "2027-01-01T15:15:43Z"
 }
+

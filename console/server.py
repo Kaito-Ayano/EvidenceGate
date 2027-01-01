@@ -730,6 +730,14 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         supplied = self.headers.get("X-CSRF-Token") or ""
         expected = str(info.get("csrf_token") or "")
         if not supplied or not expected or not hmac.compare_digest(supplied, expected):
+            user = info.get("user", {})
+            audit_log.append_event(
+                "csrf_failed",
+                username=user.get("username"),
+                role=user.get("role"),
+                path=unquote(urlparse(self.path).path),
+                request_id=self.request_id,
+            )
             raise ApiError(HTTPStatus.FORBIDDEN, "CSRF token is missing or invalid.", "CSRF_INVALID")
 
     def _origin_allowed(self) -> bool:
@@ -909,6 +917,13 @@ class ConsoleHandler(BaseHTTPRequestHandler):
         path = unquote(parsed.path)
         try:
             if not self._origin_allowed():
+                audit_log.append_event(
+                    "origin_rejected",
+                    path=path,
+                    origin=self.headers.get("Origin"),
+                    host=self.headers.get("Host"),
+                    request_id=self.request_id,
+                )
                 raise ApiError(HTTPStatus.FORBIDDEN, "Cross-origin request rejected.", "ORIGIN_REJECTED")
             try:
                 length = int(self.headers.get("Content-Length", "0"))
