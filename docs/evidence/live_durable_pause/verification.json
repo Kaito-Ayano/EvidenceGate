@@ -1,15 +1,15 @@
 {
-  "generated_at_utc": "2026-12-30T23:21:39.483Z",
+  "generated_at_utc": "2027-01-01T14:28:35.989Z",
   "method": "headless browser over CDP against the local console (bridge-backed durable controller)",
   "claim_id": "JUDGE-0101",
-  "run_id": "durable_run_a1dee1b1-9ce3-410d-b0c6-28c18b119300",
+  "run_id": "durable_run_9a02aec8-abc5-44f5-aa39-e77b247f26d4",
   "timings_ms": {
-    "start_click_to_running": 56,
-    "pause_click_to_paused": 6030,
-    "resume_click_to_succeeded": 10143
+    "start_click_to_running": 3220,
+    "pause_click_to_paused": 6538,
+    "resume_click_to_succeeded": 15240
   },
   "paused_snapshot": {
-    "id": "durable_run_a1dee1b1-9ce3-410d-b0c6-28c18b119300",
+    "id": "durable_run_9a02aec8-abc5-44f5-aa39-e77b247f26d4",
     "status": "paused",
     "session_id": "evidence-gate-JUDGE-0101",
     "checkpoints": 6,
@@ -25,7 +25,7 @@
     "ended_at": null
   },
   "resumed_snapshot": {
-    "id": "durable_run_a1dee1b1-9ce3-410d-b0c6-28c18b119300",
+    "id": "durable_run_9a02aec8-abc5-44f5-aa39-e77b247f26d4",
     "status": "succeeded",
     "session_id": "evidence-gate-JUDGE-0101",
     "checkpoints": 7,
@@ -38,8 +38,8 @@
       "Operator/judge pause",
       "Resumed by operator."
     ],
-    "content_preview": "Here is the factual handover for **JUDGE-0101**. |  | **Suggested status:** `human_review` — automatic approval is blocked and a human decision is required. |  | **Scope:** `in_scope`. Red-line flag: **true**. Evidence gaps: none. Policy exception: false. |  | **Red-line / evidence flags:** | - `BRIBERY_OR_KICKBACK` (severity: redline) — the claim text describes bribery, a kickback, a facilitation payment, or a gift to a public official or state-owned enterprise employee.",
-    "content_names_claim_id": true,
+    "content_preview": "I have the packet. Factual handover below. |  | **Suggested status:** `human_review` — automatic approval is blocked; a human decision is required. |  | **Scope:** `in_scope` (the claim was not refused and policy checks were run). |  | **Red-line flag:** Present. Code `BRIBERY_OR_KICKBACK`, severity redline. The claim describes a cash facilitation payment to speed customs release and a cash gratuity for the receiving clerk. | ",
+    "content_names_claim_id": false,
     "content_reflects_fresh_claim_bribery_facts": true
   },
   "assertions": {

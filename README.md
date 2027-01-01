@@ -9,6 +9,19 @@ EvidenceGate is a deterministic pre-audit evidence gate for finance and internal
 
 Every claim ends in an inspectable **evidence packet** with a plain-English codebook and a mandatory human sign-off. It never auto-approves for anyone, including the agent.
 
+## Product at a glance
+
+| Question | Answer |
+|---|---|
+| **Who it is for** | Finance, internal audit, internal control and risk reviewers who must decide whether a finance claim can move forward. |
+| **What it does** | Turns a claim into one inspectable evidence packet: controlled sources, policy red lines, missing evidence, a named human decision and the next step. |
+| **Why it is different** | The model handles language; deterministic code applies the rules. No packet can auto-approve a claim. |
+| **Current release** | v0.4.0 single-tenant, self-hosted Live Console, hardened for a controlled pilot: session login, RBAC, CSRF protection, tamper-evident decision ledger, backup/restore and readiness probes. |
+| **Proof** | 59/59 Python tests · authenticated browser verification · live durable pause/resume re-verified after the login gate · 20/20 contract checks |
+| **Boundary** | Synthetic DemoCo data only. Pre-audit assistance, not a statutory audit opinion, tax advice, legal advice, qualified electronic signature or multi-tenant SaaS. |
+
+**Quick routes:** [Canonical cases](#three-canonical-cases) · [Self-hosted console](#self-hosted-live-console-production-hardened-v040) · [Verification record](#verification-recorded-in-this-build) · [Production runbook](docs/production_runbook.md) · [Threat model](docs/threat_model.md)
+
 ## Why this exists
 
 Finance, internal audit, internal control, IT audit and fintech risk teams are being asked to point AI at invoices, accruals, expenses, audit procedures and payment-change evidence. The trouble usually isn't the prose. It's the confidence: a clean-looking answer can breeze past a missing signature, an undisclosed related party, a forged remittance instruction, or a standard that isn't in the controlled library at all.
@@ -19,13 +32,14 @@ What changes for the reviewer: instead of asking whether an AI answer sounds pla
 
 ## What this repository is
 
-This is the Future AGI Hacks build of EvidenceGate. It is a clean, runnable repository around the deterministic Python core, with:
+This is the current EvidenceGate build: a clean, runnable repository around the deterministic Python core, the Omega agent wrapper and the self-hosted Live Console. It contains:
 
 - a Python package and JSON CLI that review any caller-supplied claim JSON, not just bundled fixtures;
 - 15 bundled synthetic DemoCo cases and five unseen-input examples;
 - an Omega agent in `omega_agent/` that exposes the core as a typed `review_claim` tool;
 - Omega durable-run support with a file-backed store for pause and resume;
 - optional Future AGI Observe (traceAI) spans and Future AGI Agent Learning Kit evaluations;
+- the v0.4.0 self-hosted console with session login, RBAC, CSRF protection, backup/restore and readiness probes;
 - tests, evaluation reports and a three-minute demo plan.
 
 The deterministic core remains the authority. Omega and Future AGI are the agent runtime, visibility layer and evaluation harness, not a replacement for the rules.
@@ -236,6 +250,8 @@ npm run durable -- resume --run-id <id>
 
 EvidenceGate ships with a self-hosted operator console. It keeps the tactical shell of the earlier QwenPaw board and supports light and dark themes, but the pages are not a static walkthrough: state, packet output, durable runs, evidence and human decisions come from the local bridge and the existing EvidenceGate runtime. Version 0.4.0 adds session authentication, role-based access control, CSRF protection, a tamper-evident human-decision ledger, backup/restore, health and readiness probes, and an operator CLI.
 
+**Production status: ready for a controlled single-tenant pilot, not a full enterprise deployment.** The evidence base now includes authenticated browser verification and an authenticated live durable pause/resume re-run after the login gate. The remaining boundaries are explicit: no real-user trial, no independent penetration test, no SSO/MFA, no multi-tenant isolation, no WORM or external timestamping and no live production alerting. See the [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md).
+
 ```powershell
 # from the repository root; the console uses the standard library only
 $env:EVIDENCEGATE_DATA_DIR = "D:\EvidenceGate\dev-data"
@@ -284,7 +300,7 @@ The ledger at `EVIDENCEGATE_DATA_DIR/human_decisions.json` is a SHA-256 hash cha
 
 Browser-level verification of all five pages (login gate, authenticated navigation, deterministic run, packet rendering, read-only reviewer field, explicit decision choice, signed decision record, ledger verification, durable inspect, evidence images and theme toggle) is recorded in [`docs/evidence/live_console_verification.json`](docs/evidence/live_console_verification.json), with screenshots in [`docs/evidence/live_console_verify/`](docs/evidence/live_console_verify/). The reproducible CDP check is [`console/verify_console.mjs`](console/verify_console.mjs); it requires `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for an enabled reviewer account.
 
-The Track 01 live pause path was verified separately in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json) during the competition build: a fresh claim `JUDGE-0101` starts on the Durable run page, is paused while the model is working, parks with six checkpoints and no final content, then resumes on the same run id and ends `succeeded` with a handover reflecting the fresh claim's bribery red-line facts (session `evidence-gate-JUDGE-0101`). The paused screen is [`docs/evidence/live_durable_pause/01_paused.png`](docs/evidence/live_durable_pause/01_paused.png). The reproducible check is [`console/verify_durable_live.mjs`](console/verify_durable_live.mjs), updated for the login gate and requiring `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for an enabled `operator` account plus a configured live model; it was not re-run during the v0.4.0 hardening because the recorded result predates the auth layer.
+The Track 01 live pause path was re-verified on 2027-01-01 against the v0.4.0 console after signing in through the login gate with an enabled `operator` account. In the fresh run, claim `JUDGE-0101` starts on the Durable run page, pauses mid-run with six checkpoints and no final content, then resumes on the same run id and ends `succeeded` with a handover reflecting the claim's bribery red-line facts (session `evidence-gate-JUDGE-0101`). The evidence is in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json), with the paused screen in [`docs/evidence/live_durable_pause/01_paused.png`](docs/evidence/live_durable_pause/01_paused.png). The reproducible check is [`console/verify_durable_live.mjs`](console/verify_durable_live.mjs); it requires `CONSOLE_USERNAME` and `CONSOLE_PASSWORD` for an enabled `operator` account plus a configured live model. This verification record post-dates the authentication layer.
 
 The production runbook also documents deployment behind a TLS reverse proxy, key custody, backup/restore and incident response.
 
@@ -369,6 +385,7 @@ There is no answer key in the packet path. The core does not read `expected_stat
 | --- | --- |
 | Python unit tests | 59 passed (including 19 production-security tests: auth/RBAC, login throttling, ledger hash chain/HMAC, legacy migration, backup/restore and fail-closed HTTP readiness) |
 | Authenticated browser verification | passed on 2027-01-01 with a reviewer account: login gate shown first, unauthenticated `/api/decisions` returns 401, security headers present, reviewer field read-only, explicit choice required, signed record has `record_hash` + `HMAC-SHA256`, ledger verifies; report in `docs/evidence/live_console_verification.json` |
+| Authenticated live durable pause/resume | passed on 2027-01-01 with an enabled `operator` account: fresh claim `JUDGE-0101` paused mid-run with six checkpoints and no final content, then resumed on the same run id to `succeeded`; report in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json) |
 | Operator CLI smoke test | passed: `add-user`, `list-users`, `verify-ledger`, `backup`, `restore --yes`, `readiness --json` against an isolated verification data directory |
 | Bundled synthetic gold cases | 15, all passed |
 | Unseen-input examples | 5, all passed through intended statuses |
