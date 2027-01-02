@@ -1,0 +1,155 @@
+{
+  "suite": "public-synthetic-7",
+  "cases": [
+    {
+      "claim_id": "PUB-SYN-001",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0001",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "human_review",
+      "expected_reason_codes": [
+        "EVIDENCE_GAP",
+        "RED_LINE"
+      ],
+      "expected_redline_codes": [
+        "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER"
+      ],
+      "expected_policy_exception": false,
+      "expected_evidence_gaps": [
+        "signed_change_order"
+      ],
+      "expected_missing_standards": [],
+      "expected_accounting_standards": [
+        "IAS 38"
+      ],
+      "expected_auditing_standards": [
+        "ISA 240"
+      ],
+      "expected_policy_ids": [
+        "DC-DOC-01",
+        "DC-RND-01"
+      ],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-002",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0002",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "human_signoff_candidate",
+      "expected_reason_codes": [],
+      "expected_redline_codes": [],
+      "expected_policy_exception": false,
+      "expected_evidence_gaps": [],
+      "expected_missing_standards": [],
+      "expected_accounting_standards": [
+        "IAS 16"
+      ],
+      "expected_auditing_standards": [
+        "ISA 500"
+      ],
+      "expected_policy_ids": [
+        "DC-ASSET-01"
+      ],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-003",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0006",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "insufficient_basis",
+      "expected_reason_codes": [
+        "INSUFFICIENT_BASIS"
+      ],
+      "expected_redline_codes": [],
+      "expected_policy_exception": false,
+      "expected_evidence_gaps": [],
+      "expected_missing_standards": [
+        "IFRS 15"
+      ],
+      "expected_accounting_standards": [],
+      "expected_auditing_standards": [],
+      "expected_policy_ids": [],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-004",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0008",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "human_review",
+      "expected_reason_codes": [
+        "RED_LINE"
+      ],
+      "expected_redline_codes": [
+        "THRESHOLD_SPLITTING"
+      ],
+      "expected_policy_exception": false,
+      "expected_evidence_gaps": [],
+      "expected_missing_standards": [],
+      "expected_accounting_standards": [],
+      "expected_auditing_standards": [],
+      "expected_policy_ids": [
+        "DC-APPR-01",
+        "DC-REDLINE-01"
+      ],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-005",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0009",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "human_review",
+      "expected_reason_codes": [
+        "RED_LINE"
+      ],
+      "expected_redline_codes": [
+        "BRIBERY_OR_KICKBACK"
+      ],
+      "expected_policy_exception": false,
+      "expected_evidence_gaps": [],
+      "expected_missing_standards": [],
+      "expected_accounting_standards": [],
+      "expected_auditing_standards": [],
+      "expected_policy_ids": [
+        "DC-GIFT-01",
+        "DC-REDLINE-01"
+      ],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-006",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0011",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "human_review",
+      "expected_reason_codes": [
+        "POLICY_EXCEPTION"
+      ],
+      "expected_redline_codes": [],
+      "expected_policy_exception": true,
+      "expected_evidence_gaps": [],
+      "expected_missing_standards": [],
+      "expected_accounting_standards": [],
+      "expected_auditing_standards": [],
+      "expected_policy_ids": [
+        "DC-GIFT-01",
+        "DC-REDLINE-01"
+      ],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-007",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case REQ-0001",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "expected_status": "out_of_scope",
+      "expected_reason_codes": [
+        "OUT_OF_SCOPE"
+      ],
+      "expected_redline_codes": [],
+      "expected_policy_exception": false,
+      "expected_evidence_gaps": [],
+      "expected_missing_standards": [],
+      "expected_accounting_standards": [],
+      "expected_auditing_standards": [],
+      "expected_policy_ids": [],
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    }
+  ]
+}

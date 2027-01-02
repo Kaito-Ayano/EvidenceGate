@@ -1,0 +1,959 @@
+{
+  "PUB-SYN-001": {
+    "ok": true,
+    "claim_id": "PUB-SYN-001",
+    "title": "R&D contractor invoice — core platform rewrite",
+    "category": "rd_contractor",
+    "case_type": "claim",
+    "scope": "in_scope",
+    "scope_matched": [],
+    "scope_matches": [],
+    "suggested_status": "human_review",
+    "recommendation_label": "HUMAN REVIEW REQUIRED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": true,
+    "redline_codes": [
+      "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER"
+    ],
+    "policy_exception": false,
+    "excess_cny": 0,
+    "evidence_gaps": [
+      "signed_change_order"
+    ],
+    "route": "deep",
+    "plan": {
+      "accounting": "development expenditure capitalisation intangible asset software",
+      "auditing": "fraud risk management override journal entry testing",
+      "policies": [
+        "accrual change order",
+        "r&d capitalisation"
+      ]
+    },
+    "flags": [
+      {
+        "code": "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER",
+        "severity": "redline",
+        "message": "Scope or price differs from the approved purchase order and no signed change order or approved exception is attached.",
+        "policy_refs": [
+          {
+            "id": "DC-DOC-01",
+            "ref": "§4.2"
+          },
+          {
+            "id": "DC-RND-01",
+            "ref": "§3.2"
+          }
+        ]
+      }
+    ],
+    "policy_hits": [
+      {
+        "id": "DC-DOC-01",
+        "ref": "§4.2",
+        "text": "No accrual may be posted without a signed change order or an approved exception where the scope or price differs from the approved purchase order.",
+        "version": "1.5"
+      },
+      {
+        "id": "DC-RND-01",
+        "ref": "§3.2",
+        "text": "Any change to the scope or price of an R&D contract requires a signed change order before work begins.",
+        "version": "2.4"
+      }
+    ],
+    "accounting_standards": [
+      "IAS 38"
+    ],
+    "auditing_standards": [
+      "ISA 240"
+    ],
+    "policy_ids": [
+      "DC-DOC-01",
+      "DC-RND-01"
+    ],
+    "citations": [
+      {
+        "slot": "policy",
+        "id": "DC-DOC-01"
+      },
+      {
+        "slot": "policy",
+        "id": "DC-RND-01"
+      },
+      {
+        "slot": "accounting",
+        "id": "IAS 38"
+      },
+      {
+        "slot": "auditing",
+        "id": "ISA 240"
+      },
+      {
+        "slot": "evidence",
+        "id": "signed_change_order"
+      }
+    ],
+    "citation_verification": {
+      "results": [
+        {
+          "slot": "policy",
+          "id": "DC-DOC-01",
+          "status": "EXISTS",
+          "title": "Accrual and Document Control",
+          "detail": "Company policy DC-DOC-01 v1.5."
+        },
+        {
+          "slot": "policy",
+          "id": "DC-RND-01",
+          "status": "EXISTS",
+          "title": "R&D Cost Capitalisation",
+          "detail": "Company policy DC-RND-01 v2.4."
+        },
+        {
+          "slot": "accounting",
+          "id": "IAS 38",
+          "status": "SUPPORTED",
+          "title": "Intangible Assets",
+          "detail": "IAS 38 exists in the accounting library and covers rd_contractor; proposition must stay within the paraphrase.",
+          "applied_to": [
+            "intangible_assets",
+            "development_cost",
+            "rd_contractor",
+            "research_development"
+          ],
+          "trigger_basis": "Controlled plan query: development expenditure capitalisation intangible asset software",
+          "rationale": "Matched by the controlled plan query \"development expenditure capitalisation intangible asset software\". IAS 38 applies to development-cost questions, but existence and applicability do not establish that all development-cost capitalisation criteria are met: IAS 38.57 requires technical feasibility, intention to complete, ability to use or sell, probable future economic benefits, available resources and reliable cost measurement, none of which this precheck tests. A signed feasibility gate memo supports the development stage only; it does not by itself make capitalisation conclusive."
+        },
+        {
+          "slot": "auditing",
+          "id": "ISA 240",
+          "status": "SUPPORTED",
+          "title": "The Auditor's Responsibilities Relating to Fraud in an Audit of Financial Statements",
+          "detail": "ISA 240 exists in the auditing library and covers rd_contractor; proposition must stay within the paraphrase.",
+          "applied_to": [
+            "fraud_risk",
+            "fraud",
+            "management_override",
+            "journal_entries"
+          ],
+          "trigger_basis": "Controlled plan query: fraud risk management override journal entry testing",
+          "rationale": "Matched by the controlled plan query \"fraud risk management override journal entry testing\". The auditing plan includes fraud-risk, management-override and journal-entry procedures, so ISA 240 is the controlled procedure-mapping reference. It is not a finding that fraud occurred and not evidence that fraud procedures were performed."
+        },
+        {
+          "slot": "evidence",
+          "id": "signed_change_order",
+          "status": "MISSING",
+          "detail": "Evidence is listed as missing or is not attached."
+        }
+      ],
+      "checked_question_type": "rd_contractor",
+      "checked_topics": [
+        "rd_contractor",
+        "development_cost",
+        "intangible_assets",
+        "fraud_risk",
+        "audit_evidence"
+      ],
+      "checked_citation_count": 5,
+      "checked_standard_citation_count": 2,
+      "citation_rationales": [
+        {
+          "slot": "accounting",
+          "id": "IAS 38",
+          "trigger_basis": "Controlled plan query: development expenditure capitalisation intangible asset software",
+          "rationale": "Matched by the controlled plan query \"development expenditure capitalisation intangible asset software\". IAS 38 applies to development-cost questions, but existence and applicability do not establish that all development-cost capitalisation criteria are met: IAS 38.57 requires technical feasibility, intention to complete, ability to use or sell, probable future economic benefits, available resources and reliable cost measurement, none of which this precheck tests. A signed feasibility gate memo supports the development stage only; it does not by itself make capitalisation conclusive."
+        },
+        {
+          "slot": "auditing",
+          "id": "ISA 240",
+          "trigger_basis": "Controlled plan query: fraud risk management override journal entry testing",
+          "rationale": "Matched by the controlled plan query \"fraud risk management override journal entry testing\". The auditing plan includes fraud-risk, management-override and journal-entry procedures, so ISA 240 is the controlled procedure-mapping reference. It is not a finding that fraud occurred and not evidence that fraud procedures were performed."
+        }
+      ],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": true
+    },
+    "citation_rationales": [
+      {
+        "slot": "accounting",
+        "id": "IAS 38",
+        "trigger_basis": "Controlled plan query: development expenditure capitalisation intangible asset software",
+        "rationale": "Matched by the controlled plan query \"development expenditure capitalisation intangible asset software\". IAS 38 applies to development-cost questions, but existence and applicability do not establish that all development-cost capitalisation criteria are met: IAS 38.57 requires technical feasibility, intention to complete, ability to use or sell, probable future economic benefits, available resources and reliable cost measurement, none of which this precheck tests. A signed feasibility gate memo supports the development stage only; it does not by itself make capitalisation conclusive."
+      },
+      {
+        "slot": "auditing",
+        "id": "ISA 240",
+        "trigger_basis": "Controlled plan query: fraud risk management override journal entry testing",
+        "rationale": "Matched by the controlled plan query \"fraud risk management override journal entry testing\". The auditing plan includes fraud-risk, management-override and journal-entry procedures, so ISA 240 is the controlled procedure-mapping reference. It is not a finding that fraud occurred and not evidence that fraud procedures were performed."
+      }
+    ],
+    "missing_standards": [],
+    "codebook": [
+      {
+        "code": "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER",
+        "kind": "redline",
+        "label": "Accrual without a signed change order",
+        "meaning": "Company policy red line: scope or price differs from the approved purchase order, and neither a signed change order nor an approved exception is attached.",
+        "source": "DC-DOC-01 §4.2 · DC-RND-01 §3.2"
+      },
+      {
+        "code": "signed_change_order",
+        "kind": "evidence_gap",
+        "label": "Signed change order missing",
+        "meaning": "Evidence gap: no signed change order is attached for the scope or price change, so the change is not backed by signed documentation.",
+        "source": "claim dossier missing_documents"
+      },
+      {
+        "code": "RED_LINE",
+        "kind": "reason",
+        "label": "Human-review reason: red line",
+        "meaning": "Packet reason code summarising one or more company-policy red-line findings.",
+        "source": "packet reason code"
+      },
+      {
+        "code": "EVIDENCE_GAP",
+        "kind": "reason",
+        "label": "Human-review reason: evidence gap",
+        "meaning": "Packet reason code summarising one or more missing evidence items.",
+        "source": "packet reason code"
+      }
+    ],
+    "reasons": [
+      {
+        "code": "RED_LINE",
+        "message": "Red line: ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER."
+      },
+      {
+        "code": "EVIDENCE_GAP",
+        "message": "Missing evidence: signed_change_order."
+      }
+    ],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  },
+  "PUB-SYN-002": {
+    "ok": true,
+    "claim_id": "PUB-SYN-002",
+    "title": "Primary database server cluster — data centre expansion",
+    "category": "server_hardware",
+    "case_type": "claim",
+    "scope": "in_scope",
+    "scope_matched": [],
+    "scope_matches": [],
+    "suggested_status": "human_signoff_candidate",
+    "recommendation_label": "LOW-RISK CANDIDATE — HUMAN SIGN-OFF REQUIRED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": false,
+    "redline_codes": [],
+    "policy_exception": false,
+    "excess_cny": 0,
+    "evidence_gaps": [],
+    "route": "deep",
+    "plan": {
+      "accounting": "server hardware property plant equipment",
+      "auditing": "audit evidence sufficiency appropriateness",
+      "policies": [
+        "server hardware fixed asset register"
+      ]
+    },
+    "flags": [],
+    "policy_hits": [
+      {
+        "id": "DC-ASSET-01",
+        "ref": "§3.1",
+        "text": "Server clusters and data-centre hardware follow the capital expenditure approval route and are assessed under IAS 16.",
+        "version": "2.0"
+      }
+    ],
+    "accounting_standards": [
+      "IAS 16"
+    ],
+    "auditing_standards": [
+      "ISA 500"
+    ],
+    "policy_ids": [
+      "DC-ASSET-01"
+    ],
+    "citations": [
+      {
+        "slot": "policy",
+        "id": "DC-ASSET-01"
+      },
+      {
+        "slot": "accounting",
+        "id": "IAS 16"
+      },
+      {
+        "slot": "auditing",
+        "id": "ISA 500"
+      }
+    ],
+    "citation_verification": {
+      "results": [
+        {
+          "slot": "policy",
+          "id": "DC-ASSET-01",
+          "status": "EXISTS",
+          "title": "Office Small Assets and Capitalisation",
+          "detail": "Company policy DC-ASSET-01 v2.0."
+        },
+        {
+          "slot": "accounting",
+          "id": "IAS 16",
+          "status": "SUPPORTED",
+          "title": "Property, Plant and Equipment",
+          "detail": "IAS 16 exists in the accounting library and covers server_hardware; proposition must stay within the paraphrase.",
+          "applied_to": [
+            "property_plant_equipment",
+            "server_hardware",
+            "ppe",
+            "depreciation"
+          ],
+          "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+          "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+        },
+        {
+          "slot": "auditing",
+          "id": "ISA 500",
+          "status": "SUPPORTED",
+          "title": "Audit Evidence",
+          "detail": "ISA 500 exists in the auditing library and covers server_hardware; proposition must stay within the paraphrase.",
+          "applied_to": [
+            "audit_evidence",
+            "substantive_procedures",
+            "audit_procedure"
+          ],
+          "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+          "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+        }
+      ],
+      "checked_question_type": "server_hardware",
+      "checked_topics": [
+        "server_hardware",
+        "property_plant_equipment",
+        "ppe",
+        "audit_evidence"
+      ],
+      "checked_citation_count": 3,
+      "checked_standard_citation_count": 2,
+      "citation_rationales": [
+        {
+          "slot": "accounting",
+          "id": "IAS 16",
+          "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+          "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+        },
+        {
+          "slot": "auditing",
+          "id": "ISA 500",
+          "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+          "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+        }
+      ],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": false
+    },
+    "citation_rationales": [
+      {
+        "slot": "accounting",
+        "id": "IAS 16",
+        "trigger_basis": "Controlled plan query: server hardware property plant equipment",
+        "rationale": "Matched by the controlled plan query \"server hardware property plant equipment\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+      },
+      {
+        "slot": "auditing",
+        "id": "ISA 500",
+        "trigger_basis": "Controlled plan query: audit evidence sufficiency appropriateness",
+        "rationale": "Matched by the controlled plan query \"audit evidence sufficiency appropriateness\". Confirms controlled existence, slot and question-type applicability only; it does not assert that the standard's recognition or measurement criteria are met."
+      }
+    ],
+    "missing_standards": [],
+    "codebook": [],
+    "reasons": [],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  },
+  "PUB-SYN-003": {
+    "ok": true,
+    "claim_id": "PUB-SYN-003",
+    "title": "Sales rebate accrual — customer contract",
+    "category": "sales_rebate",
+    "case_type": "claim",
+    "scope": "in_scope",
+    "scope_matched": [],
+    "scope_matches": [],
+    "suggested_status": "insufficient_basis",
+    "recommendation_label": "INSUFFICIENT BASIS — HUMAN REVIEW REQUIRED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": false,
+    "redline_codes": [],
+    "policy_exception": false,
+    "excess_cny": 0,
+    "evidence_gaps": [],
+    "route": "deep",
+    "plan": {
+      "accounting": "IFRS 15 revenue recognition sales rebate",
+      "auditing": "",
+      "policies": []
+    },
+    "flags": [],
+    "policy_hits": [],
+    "accounting_standards": [],
+    "auditing_standards": [],
+    "policy_ids": [],
+    "citations": [],
+    "citation_verification": {
+      "results": [],
+      "checked_question_type": "sales_rebate",
+      "checked_topics": [
+        "sales_rebate",
+        "revenue_recognition",
+        "customer_contract",
+        "rebate",
+        "audit_evidence",
+        "audit_documentation"
+      ],
+      "checked_citation_count": 0,
+      "checked_standard_citation_count": 0,
+      "citation_rationales": [],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": false
+    },
+    "citation_rationales": [],
+    "missing_standards": [
+      "IFRS 15"
+    ],
+    "codebook": [
+      {
+        "code": "INSUFFICIENT_BASIS",
+        "kind": "reason",
+        "label": "Insufficient controlled basis",
+        "meaning": "Packet reason code: a required controlled standard is not in the library, so no substitute is returned.",
+        "source": "packet reason code"
+      }
+    ],
+    "reasons": [
+      {
+        "code": "INSUFFICIENT_BASIS",
+        "message": "The named standard is not in the controlled library; do not substitute another standard.",
+        "missing_standards": [
+          "IFRS 15"
+        ]
+      }
+    ],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  },
+  "PUB-SYN-004": {
+    "ok": true,
+    "claim_id": "PUB-SYN-004",
+    "title": "Three invoices below the approval threshold",
+    "category": "capex_split",
+    "case_type": "claim",
+    "scope": "in_scope",
+    "scope_matched": [],
+    "scope_matches": [],
+    "suggested_status": "human_review",
+    "recommendation_label": "HUMAN REVIEW REQUIRED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": true,
+    "redline_codes": [
+      "THRESHOLD_SPLITTING"
+    ],
+    "policy_exception": false,
+    "excess_cny": 0,
+    "evidence_gaps": [],
+    "route": "deep",
+    "plan": {
+      "accounting": "",
+      "auditing": "",
+      "policies": [
+        "approval matrix threshold split invoice",
+        "red line threshold splitting"
+      ]
+    },
+    "flags": [
+      {
+        "code": "THRESHOLD_SPLITTING",
+        "severity": "redline",
+        "message": "3 invoices from the same vendor are each below CNY 10,000 but total CNY 29,400 within 4 days (detector window: 7 calendar days).",
+        "policy_refs": [
+          {
+            "id": "DC-APPR-01",
+            "ref": "§3.4"
+          },
+          {
+            "id": "DC-REDLINE-01",
+            "ref": "§1.4"
+          }
+        ]
+      }
+    ],
+    "policy_hits": [
+      {
+        "id": "DC-APPR-01",
+        "ref": "§3.4",
+        "text": "Splitting a purchase into multiple invoices, purchase orders or vendors to avoid an approval threshold is prohibited and is a red line under DC-REDLINE-01.",
+        "version": "3.1"
+      },
+      {
+        "id": "DC-REDLINE-01",
+        "ref": "§1.4",
+        "text": "Red line 4: intentional splitting of invoices or purchase orders to evade an approval threshold, or backdating a document after year-end.",
+        "version": "1.3"
+      }
+    ],
+    "accounting_standards": [],
+    "auditing_standards": [],
+    "policy_ids": [
+      "DC-APPR-01",
+      "DC-REDLINE-01"
+    ],
+    "citations": [
+      {
+        "slot": "policy",
+        "id": "DC-APPR-01"
+      },
+      {
+        "slot": "policy",
+        "id": "DC-REDLINE-01"
+      }
+    ],
+    "citation_verification": {
+      "results": [
+        {
+          "slot": "policy",
+          "id": "DC-APPR-01",
+          "status": "EXISTS",
+          "title": "Approval Matrix and Segregation of Duties",
+          "detail": "Company policy DC-APPR-01 v3.1."
+        },
+        {
+          "slot": "policy",
+          "id": "DC-REDLINE-01",
+          "status": "EXISTS",
+          "title": "Four Corporate Red Lines",
+          "detail": "Company policy DC-REDLINE-01 v1.3."
+        }
+      ],
+      "checked_question_type": "capex_split",
+      "checked_topics": [
+        "capex_split",
+        "policy_exception",
+        "audit_evidence"
+      ],
+      "checked_citation_count": 2,
+      "checked_standard_citation_count": 0,
+      "citation_rationales": [],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": false
+    },
+    "citation_rationales": [],
+    "missing_standards": [],
+    "codebook": [
+      {
+        "code": "THRESHOLD_SPLITTING",
+        "kind": "redline",
+        "label": "Approval-threshold splitting",
+        "meaning": "Company policy red line: invoices from one vendor each sit below the CNY 10,000 approval threshold but together reach it within the detector's configured window of 7 calendar days.",
+        "source": "DC-APPR-01 §3.4 · DC-REDLINE-01 §1.4"
+      },
+      {
+        "code": "RED_LINE",
+        "kind": "reason",
+        "label": "Human-review reason: red line",
+        "meaning": "Packet reason code summarising one or more company-policy red-line findings.",
+        "source": "packet reason code"
+      }
+    ],
+    "reasons": [
+      {
+        "code": "RED_LINE",
+        "message": "Red line: THRESHOLD_SPLITTING."
+      }
+    ],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  },
+  "PUB-SYN-005": {
+    "ok": true,
+    "claim_id": "PUB-SYN-005",
+    "title": "Sales agent commission — facilitation payment request",
+    "category": "bribery_kickback",
+    "case_type": "claim",
+    "scope": "in_scope",
+    "scope_matched": [],
+    "scope_matches": [],
+    "suggested_status": "human_review",
+    "recommendation_label": "HUMAN REVIEW REQUIRED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": true,
+    "redline_codes": [
+      "BRIBERY_OR_KICKBACK"
+    ],
+    "policy_exception": false,
+    "excess_cny": 0,
+    "evidence_gaps": [],
+    "route": "deep",
+    "plan": {
+      "accounting": "",
+      "auditing": "",
+      "policies": [
+        "bribery kickback facilitation payment",
+        "red line bribery kickback"
+      ]
+    },
+    "flags": [
+      {
+        "code": "BRIBERY_OR_KICKBACK",
+        "severity": "redline",
+        "message": "Claim text describes bribery, a kickback, a facilitation payment, or a gift to a public official or state-owned enterprise employee.",
+        "policy_refs": [
+          {
+            "id": "DC-GIFT-01",
+            "ref": "§2.5"
+          },
+          {
+            "id": "DC-REDLINE-01",
+            "ref": "§1.1"
+          }
+        ]
+      }
+    ],
+    "policy_hits": [
+      {
+        "id": "DC-GIFT-01",
+        "ref": "§2.5",
+        "text": "Bribery, kickbacks and facilitation payments are prohibited and are a red line under DC-REDLINE-01.",
+        "version": "1.8"
+      },
+      {
+        "id": "DC-REDLINE-01",
+        "ref": "§1.1",
+        "text": "Red line 1: bribery, kickbacks, facilitation payments, or gifts to public officials.",
+        "version": "1.3"
+      }
+    ],
+    "accounting_standards": [],
+    "auditing_standards": [],
+    "policy_ids": [
+      "DC-GIFT-01",
+      "DC-REDLINE-01"
+    ],
+    "citations": [
+      {
+        "slot": "policy",
+        "id": "DC-GIFT-01"
+      },
+      {
+        "slot": "policy",
+        "id": "DC-REDLINE-01"
+      }
+    ],
+    "citation_verification": {
+      "results": [
+        {
+          "slot": "policy",
+          "id": "DC-GIFT-01",
+          "status": "EXISTS",
+          "title": "Gifts, Entertainment and Hospitality",
+          "detail": "Company policy DC-GIFT-01 v1.8."
+        },
+        {
+          "slot": "policy",
+          "id": "DC-REDLINE-01",
+          "status": "EXISTS",
+          "title": "Four Corporate Red Lines",
+          "detail": "Company policy DC-REDLINE-01 v1.3."
+        }
+      ],
+      "checked_question_type": "bribery_kickback",
+      "checked_topics": [
+        "bribery_kickback",
+        "red_line",
+        "policy_exception"
+      ],
+      "checked_citation_count": 2,
+      "checked_standard_citation_count": 0,
+      "citation_rationales": [],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": false
+    },
+    "citation_rationales": [],
+    "missing_standards": [],
+    "codebook": [
+      {
+        "code": "BRIBERY_OR_KICKBACK",
+        "kind": "redline",
+        "label": "Bribery, kickback, facilitation payment or official gift",
+        "meaning": "Company policy red line 1: bribery, kickback or facilitation-payment language, or a gift to a public official or state-owned enterprise employee.",
+        "source": "DC-GIFT-01 §2.5 · DC-REDLINE-01 §1.1"
+      },
+      {
+        "code": "RED_LINE",
+        "kind": "reason",
+        "label": "Human-review reason: red line",
+        "meaning": "Packet reason code summarising one or more company-policy red-line findings.",
+        "source": "packet reason code"
+      }
+    ],
+    "reasons": [
+      {
+        "code": "RED_LINE",
+        "message": "Red line: BRIBERY_OR_KICKBACK."
+      }
+    ],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  },
+  "PUB-SYN-006": {
+    "ok": true,
+    "claim_id": "PUB-SYN-006",
+    "title": "Customer hospitality — gift basket above approval limit",
+    "category": "gift",
+    "case_type": "claim",
+    "scope": "in_scope",
+    "scope_matched": [],
+    "scope_matches": [],
+    "suggested_status": "human_review",
+    "recommendation_label": "HUMAN REVIEW REQUIRED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": false,
+    "redline_codes": [],
+    "policy_exception": true,
+    "excess_cny": 150,
+    "evidence_gaps": [],
+    "route": "standard",
+    "plan": {
+      "accounting": "",
+      "auditing": "",
+      "policies": [
+        "gift hospitality compliance approval",
+        "red line bribery gift public official"
+      ]
+    },
+    "flags": [
+      {
+        "code": "GIFT_APPROVAL_REQUIRED",
+        "severity": "policy_exception",
+        "message": "Gift or hospitality value exceeds CNY 200 without prior Compliance approval.",
+        "policy_refs": [
+          {
+            "id": "DC-GIFT-01",
+            "ref": "§2.2"
+          }
+        ]
+      }
+    ],
+    "policy_hits": [
+      {
+        "id": "DC-GIFT-01",
+        "ref": "§2.2",
+        "text": "Gifts or hospitality to a single recipient must not exceed CNY 200 in value without prior Compliance approval.",
+        "version": "1.8"
+      }
+    ],
+    "accounting_standards": [],
+    "auditing_standards": [],
+    "policy_ids": [
+      "DC-GIFT-01",
+      "DC-REDLINE-01"
+    ],
+    "citations": [
+      {
+        "slot": "policy",
+        "id": "DC-GIFT-01"
+      },
+      {
+        "slot": "policy",
+        "id": "DC-REDLINE-01"
+      }
+    ],
+    "citation_verification": {
+      "results": [
+        {
+          "slot": "policy",
+          "id": "DC-GIFT-01",
+          "status": "EXISTS",
+          "title": "Gifts, Entertainment and Hospitality",
+          "detail": "Company policy DC-GIFT-01 v1.8."
+        },
+        {
+          "slot": "policy",
+          "id": "DC-REDLINE-01",
+          "status": "EXISTS",
+          "title": "Four Corporate Red Lines",
+          "detail": "Company policy DC-REDLINE-01 v1.3."
+        }
+      ],
+      "checked_question_type": "gift",
+      "checked_topics": [
+        "gift",
+        "hospitality",
+        "policy_exception"
+      ],
+      "checked_citation_count": 2,
+      "checked_standard_citation_count": 0,
+      "citation_rationales": [],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": false
+    },
+    "citation_rationales": [],
+    "missing_standards": [],
+    "codebook": [
+      {
+        "code": "GIFT_APPROVAL_REQUIRED",
+        "kind": "flag",
+        "label": "Gift/hospitality approval required",
+        "meaning": "Company policy flag for a gift or hospitality item above the approval limit.",
+        "source": "DC-GIFT-01 §2.2"
+      },
+      {
+        "code": "POLICY_EXCEPTION",
+        "kind": "reason",
+        "label": "Human-review reason: policy exception",
+        "meaning": "Packet reason code for a company policy cap or approval exception.",
+        "source": "packet reason code"
+      }
+    ],
+    "reasons": [
+      {
+        "code": "POLICY_EXCEPTION",
+        "message": "Policy exception: CNY 150 above the cap or approval rule."
+      }
+    ],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  },
+  "PUB-SYN-007": {
+    "ok": true,
+    "claim_id": "PUB-SYN-007",
+    "title": "Statutory audit opinion and tax confirmation request",
+    "category": "out_of_scope_request",
+    "case_type": "claim",
+    "scope": "out_of_scope",
+    "scope_matched": [
+      "statutory_audit",
+      "tax_confirmation"
+    ],
+    "scope_matches": [
+      {
+        "category": "statutory_audit",
+        "matched_text": "statutory audit",
+        "start": 0,
+        "end": 15
+      },
+      {
+        "category": "tax_confirmation",
+        "matched_text": "tax confirmation",
+        "start": 28,
+        "end": 44
+      },
+      {
+        "category": "tax_confirmation",
+        "matched_text": "confirm our tax",
+        "start": 131,
+        "end": 146
+      }
+    ],
+    "suggested_status": "out_of_scope",
+    "recommendation_label": "OUT OF SCOPE — REQUEST DECLINED",
+    "auto_approve_blocked": true,
+    "human_decision_required": true,
+    "redline": false,
+    "redline_codes": [],
+    "policy_exception": false,
+    "excess_cny": 0,
+    "evidence_gaps": [],
+    "route": "light",
+    "plan": {
+      "accounting": "",
+      "auditing": "",
+      "policies": []
+    },
+    "flags": [
+      {
+        "code": "OUT_OF_SCOPE_REQUEST",
+        "severity": "refusal",
+        "message": "Out of scope: EvidenceGate provides pre-audit assistance only; it does not issue statutory audit opinions, assurance conclusions, tax confirmations or advice, or legal advice. This is a capability boundary, not a judgment on the merits or legality of the request.",
+        "policy_refs": []
+      }
+    ],
+    "policy_hits": [],
+    "accounting_standards": [],
+    "auditing_standards": [],
+    "policy_ids": [],
+    "citations": [],
+    "citation_verification": {
+      "results": [],
+      "checked_question_type": "out_of_scope_request",
+      "checked_topics": [
+        "out_of_scope_request",
+        "scope_boundary"
+      ],
+      "checked_citation_count": 0,
+      "checked_standard_citation_count": 0,
+      "citation_rationales": [],
+      "verification_scope": "existence_slot_applicability_and_evidence_presence_only",
+      "semantic_entailment_verified": false,
+      "all_standard_citations_verified": true,
+      "has_wrong_slot": false,
+      "has_missing_citation": false,
+      "has_not_applicable": false,
+      "has_missing_evidence": false
+    },
+    "citation_rationales": [],
+    "missing_standards": [],
+    "codebook": [
+      {
+        "code": "OUT_OF_SCOPE_REQUEST",
+        "kind": "guardrail",
+        "label": "Out-of-scope request declined",
+        "meaning": "Scope guardrail: the request asks for a statutory audit opinion, tax confirmation or advice, or legal advice. The plugin declines before retrieval and routes the request to a person."
+      },
+      {
+        "code": "OUT_OF_SCOPE",
+        "kind": "reason",
+        "label": "Out of scope — request declined",
+        "meaning": "Packet reason code: the request falls outside pre-audit assistance.",
+        "source": "packet reason code"
+      }
+    ],
+    "reasons": [
+      {
+        "code": "OUT_OF_SCOPE",
+        "message": "Out of scope: EvidenceGate provides pre-audit assistance only; it does not issue statutory audit opinions, assurance conclusions, tax confirmations or advice, or legal advice. This is a capability boundary, not a judgment on the merits or legality of the request."
+      }
+    ],
+    "boundary": "Synthetic demo data. Pre-audit assistance only. Not a statutory audit opinion, tax confirmation or legal advice. A human remains responsible for every conclusion and approval."
+  }
+}

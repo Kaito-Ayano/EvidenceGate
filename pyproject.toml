@@ -22,6 +22,9 @@ futureagi = [
   "fi-instrumentation-otel==1.5.2",
   "agent-learning-kit==0.3.9",
 ]
+vault = [
+  "cryptography>=42",
+]
 
 [project.scripts]
 evidence-gate = "evidence_gate.cli:main"

@@ -16,11 +16,11 @@ Every claim ends in an inspectable **evidence packet** with a plain-English code
 | **Who it is for** | Finance, internal audit, internal control and risk reviewers who must decide whether a finance claim can move forward. |
 | **What it does** | Turns a claim into one inspectable evidence packet: controlled sources, policy red lines, missing evidence, a named human decision and the next step. |
 | **Why it is different** | The model handles language; deterministic code applies the rules. No packet can auto-approve a claim. |
-| **Current release** | v0.4.0 single-tenant, self-hosted Live Console plus the current production-hardening changes: session login, RBAC, CSRF protection, tamper-evident decision ledger, backup/restore, readiness probes, external monitor, cost summary and pilot feedback loop. |
-| **Proof** | 67/67 Python tests · production-mode TLS proxy rehearsal · authenticated browser verification · live durable pause/resume with provider-reported cost summary · monitor and backup/rollback drill · 20/20 contract checks |
-| **Boundary** | Synthetic DemoCo data only. Pre-audit assistance, not a statutory audit opinion, tax advice, legal advice, qualified electronic signature or multi-tenant SaaS. |
+| **Current release** | v0.5.0 single-tenant, self-hosted Live Console plus the public release hardening: session login, RBAC, CSRF protection, tamper-evident decision ledger, full-host backup/restore v1.1, readiness probes, optional external monitor, cost reconciliation, pilot feedback loop and the optional AES-256-GCM dataset gate. |
+| **Proof** | 92/92 Python tests (0 skipped) · 7/7 public synthetic fixture cases · production-mode TLS proxy rehearsal · authenticated browser verification · live durable pause/resume with provider-reported cost summary · monitor and backup/rollback drill · 20/20 contract checks |
+| **Boundary** | Synthetic DemoCo data and the public synthetic fixture only. No real client, personal or confidential data is included. Pre-audit assistance, not a statutory audit opinion, tax advice, legal advice, qualified electronic signature or multi-tenant SaaS. |
 
-**Quick routes:** [Canonical cases](#three-canonical-cases) · [Self-hosted console](#self-hosted-live-console-production-hardened-v040) · [Pilot acceptance checklist](docs/pilot_acceptance.md) · [Verification record](#verification-recorded-in-this-build) · [Production runbook](docs/production_runbook.md) · [Threat model](docs/threat_model.md)
+**Quick routes:** [Canonical cases](#three-canonical-cases) · [Self-hosted console](#self-hosted-live-console-production-hardened-v040) · [Encrypted dataset gate](docs/dataset_gate.md) · [Public synthetic fixture](datasets/public_synthetic_7/README.md) · [Public evidence and impact](docs/public_evidence_and_impact.md) · [Pilot acceptance checklist](docs/pilot_acceptance.md) · [Verification record](#verification-recorded-in-this-build) · [Production runbook](docs/production_runbook.md) · [Threat model](docs/threat_model.md)
 
 ## Why this exists
 
@@ -35,11 +35,12 @@ What changes for the reviewer: instead of asking whether an AI answer sounds pla
 This is the current EvidenceGate build: a clean, runnable repository around the deterministic Python core, the Omega agent wrapper and the self-hosted Live Console. It contains:
 
 - a Python package and JSON CLI that review any caller-supplied claim JSON, not just bundled fixtures;
-- 15 bundled synthetic DemoCo cases and five unseen-input examples;
+- 15 bundled synthetic DemoCo cases, five unseen-input examples and a seven-case public synthetic contract fixture (`datasets/public_synthetic_7/`);
 - an Omega agent in `omega_agent/` that exposes the core as a typed `review_claim` tool;
 - Omega durable-run support with a file-backed store for pause and resume;
 - optional Future AGI Observe (traceAI) spans and Future AGI Agent Learning Kit evaluations;
-- the v0.4.0 self-hosted console with session login, RBAC, CSRF protection, backup/restore and readiness probes;
+- the v0.5.0 self-hosted console with session login, RBAC, CSRF protection, full-host backup/restore, readiness probes and cost reconciliation;
+- an optional AES-256-GCM dataset gate (`evidence_gate/dataset_gate.py`) for single-claim, field-whitelisted slices; the public repository ships only synthetic fixtures;
 - tests, evaluation reports and a three-minute demo plan.
 
 The deterministic core remains the authority. Omega and Future AGI are the agent runtime, visibility layer and evaluation harness, not a replacement for the rules.
@@ -78,7 +79,7 @@ The earlier QwenPaw plugin build has a separate read-only walkthrough at <https:
 - It is not a semantic-entailment checker: citation verification checks controlled existence, slot, applicability and evidence presence only. `semantic_entailment_verified` is always `false`.
 - It is not a fraud-detection score or fraud-risk model: red-line fixtures flag specific patterns for human review and do not claim fraud-detection performance.
 - It is not an ITGC testing tool, ERP connector or batch transaction-monitoring system: it does not inspect access logs, change tickets, interfaces, SOC reports, source code, population completeness, KYC/AML/sanctions data or credit-risk models.
-- It is not a production client-data product: DemoCo is synthetic, validation covers 15 hand-designed fixtures and there has been no real-user trial, so it makes no claims about real-world accuracy or audit assurance. The v0.4.0 production hardening covers a **single-tenant, self-hosted** console with local accounts; it is not a multi-tenant SaaS or a qualified electronic-signature service (see [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md)).
+- It is not a production client-data product: the public data is synthetic DemoCo data and a seven-case synthetic contract fixture; there has been no real-user trial, so it makes no claims about real-world accuracy or audit assurance. The production hardening covers a **single-tenant, self-hosted** console with local accounts; it is not a multi-tenant SaaS or a qualified electronic-signature service (see [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md)).
 - It does not claim real-world accuracy; the evidence packet is a pre-audit aid.
 - It does not call a model inside the deterministic core, make network requests in the core, or write files from the core.
 - It does not substitute an accounting or auditing standard when the controlled library has no match. It returns `insufficient_basis`.
@@ -117,6 +118,7 @@ evidence-gate/
 │   ├── auth.py                 # local users, PBKDF2 passwords, RBAC, sessions, throttling, HMAC keys
 │   ├── audit_log.py            # append-only JSONL security events (no passwords or raw tokens)
 │   ├── human_decision.py       # v2 human-decision ledger: SHA-256 hash chain + HMAC, backup/restore
+│   ├── dataset_gate.py         # optional AES-256-GCM envelope vault, expiring role keys, single-claim slices, audit
 │   ├── operations.py           # liveness and readiness reports
 │   ├── core.py                 # deterministic rules, retrieval, verification, packet builder
 │   ├── cli.py                  # review and eval commands
@@ -136,13 +138,16 @@ evidence-gate/
 │   ├── index.html              # five-page authenticated console, no external assets
 │   ├── server.py               # API bridge: login, RBAC, CSRF, security headers, health/readiness
 │   ├── ops.py                  # operator CLI: users, verify/migrate ledger, backup, restore, readiness
-│   ├── monitor.py              # external health/readiness/ledger/audit monitor and webhook alerter
+│   ├── monitor.py              # optional external health/readiness/ledger/audit monitor and chat-webhook alerter
+│   ├── cost_reconcile.py       # provider-rate estimates and pending invoice reconciliation (never invents billed cost)
+│   ├── dataset_gate.py         # operator CLI for encrypting claims, issuing/reissuing/revoking keys and fetching slices
 │   ├── feedback.py             # pilot feedback capture, triage gate and eval-ready export
 │   └── verify_*.mjs            # CDP browser verification scripts (credentials via env)
-├── tests/                      # 67 Python regression, security, monitor and feedback tests
+├── tests/                      # 92 Python regression, security, monitor, cost, dataset-gate and feedback tests
+├── datasets/public_synthetic_7/# seven-case fully synthetic DemoCo-derived contract fixture
 ├── examples/                   # fresh claim JSON and a sample packet
 ├── reports/                    # evaluation and verification reports from this build
-├── docs/                       # course grounding, production runbook, threat model, demo plan and evidence
+├── docs/                       # course grounding, production runbook, threat model, dataset gate, demo plan and evidence
 ├── requirements-futureagi.txt  # optional Future AGI Python packages
 └── pyproject.toml
 ```
@@ -253,7 +258,7 @@ npm run durable -- resume --run-id <id>
 
 EvidenceGate ships with a self-hosted operator console. It keeps the tactical shell of the earlier QwenPaw board and supports light and dark themes, but the pages are not a static walkthrough: state, packet output, durable runs, evidence and human decisions come from the local bridge and the existing EvidenceGate runtime. Version 0.4.0 adds session authentication, role-based access control, CSRF protection, a tamper-evident human-decision ledger, backup/restore, health and readiness probes, and an operator CLI.
 
-**Production status: ready for a controlled single-tenant pilot, not a full enterprise deployment.** The evidence base now includes authenticated browser verification, an authenticated live durable pause/resume re-run, a production-mode TLS proxy rehearsal with `Secure` cookies and separate reviewer/operator accounts, an external monitor alert drill, and a backup/restore rollback drill copied to a separate volume. The remaining boundaries are explicit: no real-user trial, no independent penetration test, no SSO/MFA, no multi-tenant isolation, no WORM or external timestamping, no true second-host backup/restore yet, and the production paging channel and monitor scheduler still need installation. The [pilot acceptance checklist](docs/pilot_acceptance.md) lists every entry gate and the remaining open items. See also the [production runbook](docs/production_runbook.md) and [threat model](docs/threat_model.md).
+**Production status: ready for a controlled single-tenant synthetic-data pilot, not a full enterprise deployment.** The evidence base now includes authenticated browser verification, an authenticated live durable pause/resume re-run, a production-mode TLS proxy rehearsal with `Secure` cookies and separate reviewer/operator accounts, an external monitor alert drill, a full-host backup/restore check and an optional AES-256-GCM dataset gate exercised only with synthetic fixtures. The remaining boundaries are explicit: no real-user trial, no independent penetration test, no SSO/MFA, no multi-tenant isolation, no WORM or external timestamping, no HSM/KMS-backed key custody, and the production paging channel and monitor scheduler are optional and not claimed as active. The [pilot acceptance checklist](docs/pilot_acceptance.md) lists every entry gate and the remaining open items. See also the [production runbook](docs/production_runbook.md), the [dataset gate guide](docs/dataset_gate.md) and the [threat model](docs/threat_model.md).
 
 ```powershell
 # from the repository root; the console uses the standard library only
@@ -295,7 +300,7 @@ The visual shell is a deliberate design choice, not a course-derived requirement
 
 Local users live in `EVIDENCEGATE_DATA_DIR/users.json`; passwords are salted PBKDF2-HMAC-SHA256 hashes (600,000 iterations, minimum 12 characters). Sessions are random tokens stored only as SHA-256 digests in process memory (`HttpOnly`, `SameSite=Strict`, production `Secure`, default TTL 8 h); a password reset or disabled account invalidates existing sessions. Login failures are throttled (5 per 300 s by default) and written to `audit_events.jsonl` without passwords or raw tokens. Every authenticated POST requires the per-session `X-CSRF-Token` header and a same-origin `Origin`; security headers include CSP, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy` and `X-Request-Id`.
 
-Operator CLI (`python console\ops.py ...`): `add-user`, `set-password`, `list-users`, `disable-user`, `enable-user`, `verify-ledger`, `migrate-ledger`, `backup --out <empty-dir>`, `restore <backup-dir> --yes`, `readiness [--json]`. `GET /api/health` is a public liveness probe; `GET /api/ready` is a sanitised public readiness probe (200 ready / 503 not ready, no paths or counts); `ops.py readiness --json` gives the full diagnostic report.
+Operator CLI (`python console\ops.py ...`): `add-user`, `set-password`, `list-users`, `disable-user`, `enable-user`, `verify-ledger`, `migrate-ledger`, `backup --out <empty-dir>`, `restore <backup-dir> --yes`, `readiness [--json]`. A v1.1 backup includes the signed ledger plus `users.json` and `audit_events.jsonl` with per-file SHA-256 digests, so a fresh host can restore identity and audit context from the backup directory; restore keeps pre-restore copies and rejects tampered auxiliary files. `GET /api/health` is a public liveness probe; `GET /api/ready` is a sanitised public readiness probe (200 ready / 503 not ready, no paths or counts); `ops.py readiness --json` gives the full diagnostic report.
 
 Pilot operations CLI:
 
@@ -312,7 +317,19 @@ python console\feedback.py triage --id FB-... --status fixed --eval-case-id EVAL
 python console\feedback.py export --only-eval-ready --out D:\EvidenceGate\pilot\eval_queue.json
 ```
 
-`monitor.py` writes JSONL alerts, can deliver a Slack-compatible webhook payload, and exits non-zero with `--fail-on-alert` for scheduled runs. `feedback.py` refuses to mark an issue `triaged` without a root-cause category and refuses `fixed`/`verified` without a linked eval case. See [`docs/pilot_acceptance.md`](docs/pilot_acceptance.md) for the full pilot checklist and remaining open gates.
+`monitor.py` writes JSONL alerts, can deliver Slack-compatible or Feishu/Lark, DingTalk and WeCom chat-webhook payloads, and exits non-zero with `--fail-on-alert` for scheduled runs. Scheduled monitoring is optional and is not claimed as active for a personal deployment. `cost_reconcile.py` estimates a run against a dated rate card and leaves invoice reconciliation pending until a real provider invoice is supplied; it never invents a billed cost. `feedback.py` refuses to mark an issue `triaged` without a root-cause category and refuses `fixed`/`verified` without a linked eval case. See [`docs/pilot_acceptance.md`](docs/pilot_acceptance.md) for the full pilot checklist and remaining open gates.
+
+Dataset-gate CLI (optional extra `pip install -e ".[vault]"`; set `EVIDENCEGATE_VAULT_KEK` from a secret store in production, never in the repository):
+
+```powershell
+python console\dataset_gate.py encrypt-dataset --source datasets\public_synthetic_7\claims.json --dataset-id public_synthetic_approved
+python console\dataset_gate.py issue-key --dataset-id public_synthetic_approved --subject dev.contractor --role developer --ttl-days 7
+$env:EVIDENCEGATE_ACCESS_KEY | python console\dataset_gate.py fetch --dataset-id public_synthetic_approved --claim-id PUB-SYN-001 --fields claim_id,title,amount_cny --access-key-stdin
+python console\dataset_gate.py rotate-key --dataset-id public_synthetic_approved
+python console\dataset_gate.py verify-dataset --dataset-id public_synthetic_approved
+```
+
+The gate returns one allowlisted claim slice per call; it stores only key hashes, never raw access keys, and writes issue/grant/denial/rotation/revocation events without keys or claim text. See [`docs/dataset_gate.md`](docs/dataset_gate.md) for the security boundary and production key custody.
 
 ### Human-decision ledger v2
 
@@ -403,11 +420,15 @@ There is no answer key in the packet path. The core does not read `expected_stat
 
 | Check | Result |
 | --- | --- |
-| Python unit tests | 67 passed (including production-security tests for auth/RBAC, login throttling, ledger hash chain/HMAC, legacy migration, backup/restore and fail-closed HTTP readiness; plus monitor and pilot feedback tests) |
+| Python unit tests | 92 passed, 0 skipped (production-security tests for auth/RBAC, login throttling, ledger hash chain/HMAC, legacy migration, full-host backup/restore and fail-closed HTTP readiness; monitor and chat-webhook formats; pilot feedback; provider-rate reconciliation; public synthetic fixture; and 11 dataset-gate tests) |
+| Encrypted dataset gate | 11/11 tests: AES-256-GCM envelope vault with no plaintext/KEK markers, SHA-256 hashed expiring keys, single-claim field-whitelisted slice, expiry/reissue, DEK rotation, revocation, audit without secrets or claim text, production KEK required, tamper fail-closed; tested with the synthetic `public-synthetic-7` fixture only |
+| Public synthetic fixture | 7/7 cases passed through the real review path: 4 `human_review`, 1 `human_signoff_candidate`, 1 `insufficient_basis`, 1 `out_of_scope`; fixed cases in [`datasets/public_synthetic_7/`](datasets/public_synthetic_7/) |
+| Full-host backup v1.1 | backup includes `users.json` and `audit_events.jsonl` with SHA-256 digests; restore into a fresh directory authenticates a reviewer, restores the audit event and verifies the ledger; a tampered auxiliary file is rejected with `BACKUP_CHECKSUM_MISMATCH` |
 | Authenticated browser verification | passed on 2027-01-01 with a reviewer account: login gate shown first, unauthenticated `/api/decisions` returns 401, security headers present, reviewer field read-only, explicit choice required, signed record has `record_hash` + `HMAC-SHA256`, ledger verifies; report in `docs/evidence/live_console_verification.json` |
 | Authenticated live durable pause/resume | passed on 2027-01-01 with an enabled `operator` account: fresh claim `JUDGE-0101` paused mid-run with six checkpoints and no final content, then resumed on the same run id to `succeeded` with provider-reported `cost_summary_v1`; report in [`docs/evidence/live_durable_pause/verification.json`](docs/evidence/live_durable_pause/verification.json) |
 | Production-mode TLS proxy rehearsal | passed on 2027-01-01: `EVIDENCEGATE_ENV=production`, separate reviewer/operator accounts, `Secure`/`HttpOnly`/`SameSite=Strict` cookie, CSRF 403 without token and 200 with token, operator decision 403, readiness all true; report in [`docs/evidence/production_proxy/production_mode_verification.json`](docs/evidence/production_proxy/production_mode_verification.json) |
 | External monitor and backup/rollback drill | baseline cycle clean; tampered ledger produced `ledger_integrity_failed`, `readiness_failed` after two consecutive probes and `csrf_failed`; backup copied to `E:` verified by SHA-256, restored to matching `head_hash`, readiness returned 200 and monitor recovery fired; reports in `docs/evidence/production_proxy/monitor_*.json` and `production_mode_verification.json` |
+| Provider-rate cost reconciliation | official Baidu Qianfan DeepSeek-V4-Pro rate card captured (updated 2026-12-15); two recorded live runs estimated at CNY 0.0135 and CNY 0.0232 (off-peak, indicative USD); actual invoice comparison remains pending and `cost_usd` stays `null` |
 | Operator CLI smoke test | passed: `add-user`, `list-users`, `verify-ledger`, `backup`, `restore --yes`, `readiness --json` against an isolated verification data directory |
 | Bundled synthetic gold cases | 15, all passed |
 | Unseen-input examples | 5, all passed through intended statuses |

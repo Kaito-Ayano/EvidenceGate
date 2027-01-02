@@ -26,6 +26,12 @@ npm-debug.log*
 docs/demo_build/
 docs/口播音频/
 
+# Dataset gate runtime state (vault, grants, audit, development fallback key)
+dataset_grants.json
+dataset_gate_audit.jsonl
+*.vault.json
+vault.key
+
 # OS / editor files
 .DS_Store
 Thumbs.db

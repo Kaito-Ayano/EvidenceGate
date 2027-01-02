@@ -151,6 +151,21 @@ class MonitorTests(unittest.TestCase):
         self.assertIn("health_unavailable", self.mock.webhook_payloads[0]["text"])
         self.assertEqual(result["alerts_emitted"][0]["severity"], "critical")
 
+    def test_chat_webhook_payload_formats(self) -> None:
+        alert = {"severity": "critical", "kind": "readiness_failed", "message": "GET /api/ready failed"}
+        slack = monitor.build_webhook_payload("https://hooks.slack.com/services/x", alert)
+        self.assertIn("readiness_failed", slack["text"])
+        self.assertEqual(slack["alert"], alert)
+        feishu = monitor.build_webhook_payload("https://open.feishu.cn/open-apis/bot/v2/hook/x", alert)
+        self.assertEqual(feishu["msg_type"], "text")
+        self.assertIn("readiness_failed", feishu["content"]["text"])
+        dingtalk = monitor.build_webhook_payload("https://oapi.dingtalk.com/robot/send?access_token=x", alert)
+        self.assertEqual(dingtalk["msgtype"], "text")
+        self.assertIn("readiness_failed", dingtalk["text"]["content"])
+        wecom = monitor.build_webhook_payload("https://qyapi.weixin.qq.com/cgi-bin/webhook/send?key=x", alert)
+        self.assertEqual(wecom["msgtype"], "text")
+        self.assertIn("readiness_failed", wecom["text"]["content"])
+
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)

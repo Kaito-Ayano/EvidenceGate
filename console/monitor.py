@@ -5,7 +5,8 @@
 This script is intentionally independent of the console process. It probes the
 public health/readiness endpoints, optionally verifies the local ledger and
 scans the append-only audit log on the same host, writes JSONL alerts, and can
-POST a Slack-compatible webhook payload.
+POST a chat webhook payload (Slack-compatible by default; Feishu/Lark, DingTalk
+and WeCom incoming-bot envelopes are detected from the URL host).
 
 Examples:
   python console/monitor.py --once --base-url http://127.0.0.1:8765
@@ -278,11 +279,27 @@ def _check_local_ledger(config: MonitorConfig) -> dict[str, Any] | None:
     }
 
 
+def build_webhook_payload(webhook_url: str, alert: dict[str, Any]) -> dict[str, Any]:
+    """Build a chat-provider payload without leaking the alert only to Slack.
+
+    Slack-compatible receivers get the original ``text`` + structured ``alert``
+    payload. Feishu/Lark, DingTalk and WeCom incoming bots expect their own
+    simple text envelope; detecting the host means one monitor binary can post
+    to the channel an on-call team actually reads.
+    """
+    text = f"EvidenceGate [{alert['severity']}] {alert['kind']}: {alert['message']}"
+    host = (urllib.parse.urlparse(webhook_url).hostname or "").lower()
+    if host.endswith("feishu.cn") or host.endswith("larksuite.com"):
+        return {"msg_type": "text", "content": {"text": text}}
+    if host.endswith("dingtalk.com"):
+        return {"msgtype": "text", "text": {"content": text}}
+    if host.endswith("qyapi.weixin.qq.com") or host.endswith("weixin.qq.com"):
+        return {"msgtype": "text", "text": {"content": text}}
+    return {"text": text, "alert": alert}
+
+
 def _deliver_webhook(webhook_url: str, alert: dict[str, Any], timeout_seconds: float) -> str | None:
-    payload = {
-        "text": f"EvidenceGate [{alert['severity']}] {alert['kind']}: {alert['message']}",
-        "alert": alert,
-    }
+    payload = build_webhook_payload(webhook_url, alert)
     request = urllib.request.Request(
         webhook_url,
         data=json.dumps(payload, ensure_ascii=False).encode("utf-8"),

@@ -603,12 +603,24 @@ def migrate_legacy_store(
             raise DecisionError("LEDGER_INTEGRITY_FAILED", "Unreachable ledger verification state.", 500)
 
 
+# Files beside the ledger that a console host needs for a full disaster restore.
+# The signing key and dev audit key are deliberately excluded: production keys
+# come from the environment/secret manager, not from a backup archive.
+BACKUP_AUXILIARY_FILES = ("users.json", "audit_events.jsonl")
+
+
 def create_backup(
     backup_dir: Path,
     store_path: Path | None = None,
     secret: str | bytes | None = None,
 ) -> dict[str, Any]:
-    """Create a verified, self-contained ledger backup with a manifest."""
+    """Create a verified, self-contained ledger backup with a manifest.
+
+    The signed ledger stays the integrity anchor. When present beside the
+    ledger, ``users.json`` and ``audit_events.jsonl`` are copied into the same
+    directory so a second host can restore identity and audit context without a
+    manual side-copy. Each auxiliary file carries its SHA-256 in the manifest.
+    """
     path = _store_path(store_path)
     dest = Path(backup_dir)
     with _STORE_LOCK:
@@ -626,8 +638,22 @@ def create_backup(
             backup_file = dest / filename
             data = path.read_bytes()
             backup_file.write_bytes(data)
+            auxiliary_files: list[dict[str, Any]] = []
+            for name in BACKUP_AUXILIARY_FILES:
+                source = path.parent / name
+                if not source.is_file():
+                    continue
+                auxiliary_data = source.read_bytes()
+                (dest / name).write_bytes(auxiliary_data)
+                auxiliary_files.append(
+                    {
+                        "name": name,
+                        "sha256": hashlib.sha256(auxiliary_data).hexdigest(),
+                        "bytes": len(auxiliary_data),
+                    }
+                )
             manifest = {
-                "backup_version": "1.0",
+                "backup_version": "1.1",
                 "created_at_utc": created_at,
                 "source_store": path.name,
                 "backup_file": filename,
@@ -638,9 +664,35 @@ def create_backup(
                 "head_hash": report.get("head_hash"),
                 "key_id": report.get("key_id"),
                 "verification": "ok",
+                "auxiliary_files": auxiliary_files,
             }
             (dest / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
             return {"ok": True, "backup_dir": str(dest), "manifest": manifest}
+
+
+def _read_auxiliary_backups(src: Path, manifest: dict[str, Any]) -> list[tuple[str, bytes]]:
+    entries = manifest.get("auxiliary_files") or []
+    if not isinstance(entries, list):
+        raise DecisionError("BACKUP_INVALID", "Backup manifest auxiliary_files must be a list.", 400)
+    verified: list[tuple[str, bytes]] = []
+    seen: set[str] = set()
+    for entry in entries:
+        if not isinstance(entry, dict):
+            raise DecisionError("BACKUP_INVALID", "Backup manifest contains an invalid auxiliary file entry.", 400)
+        name = str(entry.get("name") or "")
+        if name not in BACKUP_AUXILIARY_FILES or name in seen:
+            raise DecisionError("BACKUP_INVALID", f"Unsupported or duplicate auxiliary file: {name!r}", 400)
+        seen.add(name)
+        source = src / name
+        if not source.is_file():
+            raise DecisionError("BACKUP_INVALID", f"Auxiliary file named in the manifest is missing: {name}", 400)
+        data = source.read_bytes()
+        if hashlib.sha256(data).hexdigest() != entry.get("sha256"):
+            raise DecisionError("BACKUP_CHECKSUM_MISMATCH", f"Auxiliary file digest does not match manifest.json: {name}", 409)
+        if "bytes" in entry and len(data) != entry.get("bytes"):
+            raise DecisionError("BACKUP_CHECKSUM_MISMATCH", f"Auxiliary file size does not match manifest.json: {name}", 409)
+        verified.append((name, data))
+    return verified
 
 
 def restore_backup(
@@ -648,7 +700,13 @@ def restore_backup(
     store_path: Path | None = None,
     secret: str | bytes | None = None,
 ) -> dict[str, Any]:
-    """Verify a backup manifest and ledger, keep a pre-restore copy, then replace."""
+    """Verify a backup manifest and ledger, keep pre-restore copies, then replace.
+
+    Ledger verification (hash chain + HMAC) remains mandatory. Auxiliary files
+    from a v1.1 backup are digest-checked against the manifest and restored
+    beside the ledger after the same pre-restore copy is kept. Legacy v1.0
+    backups contain only the ledger and continue to restore unchanged.
+    """
     src = Path(backup_dir)
     manifest_path = src / "manifest.json"
     if not manifest_path.is_file():
@@ -672,22 +730,49 @@ def restore_backup(
     target = _store_path(store_path)
     report = _verify_raw(raw, target, secret)
     _assert_valid(report)
+    auxiliary = _read_auxiliary_backups(src, manifest)
 
     with _STORE_LOCK:
         with _file_lock(target):
             pre_restore: str | None = None
+            pre_restore_copies: dict[str, str] = {}
             if target.exists():
                 pre_restore_path = target.with_name(f"{target.stem}.pre_restore_{_utc_stamp()}{target.suffix}")
                 shutil.copy2(target, pre_restore_path)
                 pre_restore = str(pre_restore_path)
+            for name, _ in auxiliary:
+                aux_target = target.parent / name
+                if aux_target.exists():
+                    aux_pre = aux_target.with_name(f"{aux_target.stem}.pre_restore_{_utc_stamp()}{aux_target.suffix}")
+                    shutil.copy2(aux_target, aux_pre)
+                    pre_restore_copies[name] = str(aux_pre)
             target.parent.mkdir(parents=True, exist_ok=True)
-            tmp = target.with_name(target.name + f".restore.{os.getpid()}.{threading.get_ident()}")
-            tmp.write_bytes(data)
+            staged: list[tuple[Path, Path]] = []
             try:
-                os.chmod(tmp, 0o600)
-            except OSError:
-                pass
-            os.replace(tmp, target)
+                tmp = target.with_name(target.name + f".restore.{os.getpid()}.{threading.get_ident()}")
+                tmp.write_bytes(data)
+                try:
+                    os.chmod(tmp, 0o600)
+                except OSError:
+                    pass
+                staged.append((tmp, target))
+                for name, aux_data in auxiliary:
+                    aux_tmp = target.parent / (name + f".restore.{os.getpid()}.{threading.get_ident()}")
+                    aux_tmp.write_bytes(aux_data)
+                    try:
+                        os.chmod(aux_tmp, 0o600)
+                    except OSError:
+                        pass
+                    staged.append((aux_tmp, target.parent / name))
+                for source_tmp, destination in staged:
+                    os.replace(source_tmp, destination)
+            finally:
+                for source_tmp, _ in staged:
+                    if source_tmp.exists():
+                        try:
+                            source_tmp.unlink()
+                        except OSError:
+                            pass
     final = verify_decision_store(target, secret)
     _assert_valid(final)
     return {
@@ -695,6 +780,8 @@ def restore_backup(
         "restored_from": str(src),
         "target": str(target),
         "pre_restore_copy": pre_restore,
+        "pre_restore_copies": pre_restore_copies,
+        "auxiliary_restored": [name for name, _ in auxiliary],
         "records": final.get("records", 0),
         "head_hash": final.get("head_hash"),
         "key_id": final.get("key_id"),

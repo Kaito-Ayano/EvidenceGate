@@ -1,6 +1,6 @@
 # EvidenceGate production threat model
 
-**Version:** 0.4.0 · **Deployment target:** single-tenant, self-hosted console behind a TLS reverse proxy.
+**Version:** 0.5.0 · **Deployment target:** single-tenant, self-hosted console behind a TLS reverse proxy.
 
 This document states what the production-hardened console protects, how, and what it does not protect. It uses the vocabulary of a design-level threat model rather than an external audit or penetration test report. No third-party security certification is claimed.
 
@@ -14,6 +14,8 @@ This document states what the production-hardened console protects, how, and wha
 | Active sessions and CSRF tokens | Short-lived browser authority. | Process memory, keyed by SHA-256 digest of the session token |
 | Audit trail | Security and operational events for investigation. | `EVIDENCEGATE_DATA_DIR/audit_events.jsonl` |
 | Evidence packets and reports | Displayed to reviewers; authoritative packet is rebuilt deterministically from bundled data. | Repository `evidence_gate/data/`, `reports/`, `docs/evidence/` |
+| Evaluation dataset vault | Optional encrypted evaluation claims; public release ships only synthetic fixtures. | `EVIDENCEGATE_DATA_DIR/dataset_gate/vaults/` |
+| Dataset vault KEK and access grants | The KEK unwraps the dataset DEK; short-lived access tokens authorise a single-claim slice. | KEK in process environment; wrapped DEK in the vault; access-token hashes in `dataset_grants.json` |
 | Model gateway credentials | Used only by Omega live runs. | Repository `.env` or process environment; never sent to the browser |
 
 ## 2. Trust boundaries
@@ -23,6 +25,7 @@ This document states what the production-hardened console protects, how, and wha
 3. **Console process to data directory:** same host filesystem. The service account is trusted to read and write its data directory; other local users should not have read access to the directory or the environment secret.
 4. **Console to Omega runtime and model provider:** live agent/durable runs execute the local Omega wrapper; live model calls send claim text to the configured model provider. The deterministic core performs no network access and writes nothing.
 5. **Backup destination:** an off-host copy is outside the console's protection once exported. Integrity is checked on restore with the manifest digest and HMAC key.
+6. **Dataset gate boundary:** the caller presents a short-lived access key to `dataset_gate`; the gate checks the key hash, expiry, dataset and role, decrypts in memory and returns one allowlisted claim slice. The model or caller never receives the KEK, raw vault or bulk dataset.
 
 ## 3. Threats and controls
 
@@ -43,6 +46,7 @@ This document states what the production-hardened console protects, how, and wha
 | T13 | Denial of service | Console binds to loopback and expects a reverse proxy; login throttle slows credential attacks; `ThreadingHTTPServer` with daemon threads keeps simple health probes responsive; readiness probe fails closed on data loss. | No built-in general request rate limit, connection cap, WAF, request-body limit beyond the server's handler or multi-worker HA. Put connection limits and body-size limits at the reverse proxy and monitor the host. |
 | T14 | Supply-chain compromise of Omega / Future AGI packages | The deterministic console and Python core use the standard library; Omega dependencies stay inside `omega_agent/node_modules/`; live runs are optional and role-gated. | Node dependencies are third-party code with their own advisories. Use a lockfile, `npm ci`, dependency scanning and a pinned Node 22+ runtime for production. |
 | T15 | Audit-log deletion or tampering | Audit events append to `audit_events.jsonl` with UTC timestamps, request ids, usernames and event types; no secrets are logged. | The audit log is a plain local file with no hash chain or remote append; a local administrator can delete it. Ship events to an external append-only log store if non-repudiation of operational events matters. |
+| T16 | Dataset plaintext disclosure, bulk exfiltration or key misuse | AES-256-GCM envelope encryption (KEK wraps a per-dataset DEK); production requires `EVIDENCEGATE_VAULT_KEK` and refuses a local fallback; the grant registry stores only SHA-256 token hashes; keys are scoped to one dataset and role, expire after 7 days by default (max 90), and can be revoked, reissued or rotated; `fetch` requires one `claim_id` and allowlisted fields only; audit logs issue/grant/denial/rotation/revocation without keys or claim text; tampered ciphertext or wrong KEK fails closed. Tests: `tests/test_dataset_gate.py`. | Local file vault, not HSM/KMS; a host administrator who can read the process environment or memory can access the KEK or a decrypted slice during a request. A stolen unexpired access key can read single-claim slices. Losing the KEK makes the vault unrecoverable. The public repository contains only synthetic data; any real or confidential dataset requires separate approval and custody review. |
 
 ## 4. Security assumptions
 
@@ -51,7 +55,8 @@ This document states what the production-hardened console protects, how, and wha
 - The reverse proxy forwards the original `Host` header and does not rewrite HTML or inject third-party scripts.
 - The HMAC secret is generated with at least 256 bits of entropy and stored outside the repository.
 - One console process owns one data directory at a time.
-- Bundled DemoCo data is synthetic. Any real client data requires separate privacy, data-processing and retention review.
+- Bundled DemoCo data and the `public-synthetic-7` fixture are synthetic. Any real or confidential client data requires separate privacy, data-processing and retention review and must not be committed to the public repository.
+- The dataset KEK is generated with 256 bits of entropy, stored outside the repository and outside vault backups, and injected through `EVIDENCEGATE_VAULT_KEK` in production.
 
 ## 5. Explicitly out of scope
 

@@ -71,8 +71,12 @@ async function main(): Promise<void> {
   const endedAt = new Date();
   const reviewCalls = result.toolResults.filter((row) => row.name === "review_claim");
   const reviewOk = reviewCalls.some((row) => row.ok);
+  // The gateway provider id is the transport label ("gateway"); keep the
+  // configured provider:model route in the report so cost reconciliation can
+  // map token usage to the right provider rate card.
+  const modelLabel = process.env.OMEGA_MODEL?.trim() || setup.model;
   const output = {
-    model: setup.model,
+    model: modelLabel,
     trace_id: result.traceId,
     content: result.content,
     tool_calls: result.toolResults.map((row) => ({
@@ -83,7 +87,7 @@ async function main(): Promise<void> {
     })),
     tool_gate_ok: reviewOk,
     cost_summary: buildCostSummary({
-      model: setup.model,
+      model: modelLabel,
       usage: result.usage,
       messages: result.messages,
       toolResults: result.toolResults,

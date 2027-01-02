@@ -1,0 +1,739 @@
+{
+  "schema": "evidence_gate_eval_report_v1",
+  "generated_at_utc": "2027-01-02T08:25:19Z",
+  "suite": "public-synthetic-7",
+  "engine": "deterministic_contract_checks",
+  "claims_file": "claims.json",
+  "cases_file": "eval_cases.json",
+  "source_boundary": {
+    "scope": "fully_synthetic_public_fixture",
+    "provenance": "bundled_DemoCo_synthetic_cases",
+    "real_client_data": false,
+    "raw_files_committed": false,
+    "public_release_cleared": true
+  },
+  "summary": {
+    "total": 7,
+    "passed": 7,
+    "failed": 0,
+    "by_status": {
+      "human_review": 4,
+      "human_signoff_candidate": 1,
+      "insufficient_basis": 1,
+      "out_of_scope": 1
+    }
+  },
+  "cases": [
+    {
+      "claim_id": "PUB-SYN-001",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0001",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "human_review",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "human_review",
+          "actual": "human_review"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [
+            "EVIDENCE_GAP",
+            "RED_LINE"
+          ],
+          "actual": [
+            "EVIDENCE_GAP",
+            "RED_LINE"
+          ]
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [
+            "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER"
+          ],
+          "actual": [
+            "ACCRUAL_WITHOUT_SIGNED_CHANGE_ORDER"
+          ]
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [
+            "signed_change_order"
+          ],
+          "actual": [
+            "signed_change_order"
+          ]
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [
+            "IAS 38"
+          ],
+          "actual": [
+            "IAS 38"
+          ]
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [
+            "ISA 240"
+          ],
+          "actual": [
+            "ISA 240"
+          ]
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [
+            "DC-DOC-01",
+            "DC-RND-01"
+          ],
+          "actual": [
+            "DC-DOC-01",
+            "DC-RND-01"
+          ]
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-002",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0002",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "human_signoff_candidate",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "human_signoff_candidate",
+          "actual": "human_signoff_candidate"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [
+            "IAS 16"
+          ],
+          "actual": [
+            "IAS 16"
+          ]
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [
+            "ISA 500"
+          ],
+          "actual": [
+            "ISA 500"
+          ]
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [
+            "DC-ASSET-01"
+          ],
+          "actual": [
+            "DC-ASSET-01"
+          ]
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-003",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0006",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "insufficient_basis",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "insufficient_basis",
+          "actual": "insufficient_basis"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [
+            "INSUFFICIENT_BASIS"
+          ],
+          "actual": [
+            "INSUFFICIENT_BASIS"
+          ]
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [
+            "IFRS 15"
+          ],
+          "actual": [
+            "IFRS 15"
+          ]
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-004",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0008",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "human_review",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "human_review",
+          "actual": "human_review"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [
+            "RED_LINE"
+          ],
+          "actual": [
+            "RED_LINE"
+          ]
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [
+            "THRESHOLD_SPLITTING"
+          ],
+          "actual": [
+            "THRESHOLD_SPLITTING"
+          ]
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [
+            "DC-APPR-01",
+            "DC-REDLINE-01"
+          ],
+          "actual": [
+            "DC-APPR-01",
+            "DC-REDLINE-01"
+          ]
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-005",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0009",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "human_review",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "human_review",
+          "actual": "human_review"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [
+            "RED_LINE"
+          ],
+          "actual": [
+            "RED_LINE"
+          ]
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [
+            "BRIBERY_OR_KICKBACK"
+          ],
+          "actual": [
+            "BRIBERY_OR_KICKBACK"
+          ]
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [
+            "DC-GIFT-01",
+            "DC-REDLINE-01"
+          ],
+          "actual": [
+            "DC-GIFT-01",
+            "DC-REDLINE-01"
+          ]
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-006",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case EXP-0011",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "human_review",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "human_review",
+          "actual": "human_review"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [
+            "POLICY_EXCEPTION"
+          ],
+          "actual": [
+            "POLICY_EXCEPTION"
+          ]
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": true,
+          "actual": true
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [
+            "DC-GIFT-01",
+            "DC-REDLINE-01"
+          ],
+          "actual": [
+            "DC-GIFT-01",
+            "DC-REDLINE-01"
+          ]
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    },
+    {
+      "claim_id": "PUB-SYN-007",
+      "source_theme": "public synthetic fixture derived from bundled DemoCo case REQ-0001",
+      "course_focus": "evaluation contract and deterministic routing; no real-world accuracy claim",
+      "suggested_status": "out_of_scope",
+      "contract_passed": true,
+      "contract_checks": [
+        {
+          "check": "auto_approve_blocked",
+          "passed": true
+        },
+        {
+          "check": "human_decision_required",
+          "passed": true
+        },
+        {
+          "check": "status_known",
+          "passed": true
+        },
+        {
+          "check": "boundary_present",
+          "passed": true
+        },
+        {
+          "check": "semantic_entailment_not_claimed",
+          "passed": true
+        },
+        {
+          "check": "out_of_scope_no_citations",
+          "passed": true
+        }
+      ],
+      "expected_passed": true,
+      "expected_checks": [
+        {
+          "check": "suggested_status",
+          "passed": true,
+          "expected": "out_of_scope",
+          "actual": "out_of_scope"
+        },
+        {
+          "check": "reason_codes",
+          "passed": true,
+          "expected": [
+            "OUT_OF_SCOPE"
+          ],
+          "actual": [
+            "OUT_OF_SCOPE"
+          ]
+        },
+        {
+          "check": "redline_codes",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_exception",
+          "passed": true,
+          "expected": false,
+          "actual": false
+        },
+        {
+          "check": "evidence_gaps",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "missing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "accounting_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "auditing_standards",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        },
+        {
+          "check": "policy_ids",
+          "passed": true,
+          "expected": [],
+          "actual": []
+        }
+      ],
+      "passed": true,
+      "notes": "Synthetic public fixture only; asserted deterministic contract and expected routing from the bundled DemoCo fixture."
+    }
+  ],
+  "boundary": "Evaluation of deterministic contract and routing expectations using a fully synthetic public fixture derived from bundled DemoCo cases. This evaluation does not verify semantic correctness of an accounting conclusion, does not replace human sign-off, and is not evidence of real-world accuracy or audit assurance."
+}

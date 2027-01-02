@@ -105,6 +105,8 @@ def cmd_backup(args: argparse.Namespace) -> int:
         manifest = result["manifest"]
         print(f"Backup created: {result['backup_dir']}")
         print(f"Records: {manifest['record_count']} | head: {manifest['head_hash'] or '—'} | sha256: {manifest['sha256']}")
+        aux = [row.get("name") for row in manifest.get("auxiliary_files", [])]
+        print(f"Host state files: {', '.join(aux) if aux else 'none (ledger only)'}")
     return 0
 
 
@@ -118,8 +120,13 @@ def cmd_restore(args: argparse.Namespace) -> int:
     else:
         print(f"Restored {result['records']} record(s) from {result['restored_from']}")
         print(f"Head hash: {result['head_hash'] or '—'}")
+        aux = result.get("auxiliary_restored") or []
+        if aux:
+            print(f"Restored host state files: {', '.join(aux)}")
         if result.get("pre_restore_copy"):
             print(f"Pre-restore copy kept at: {result['pre_restore_copy']}")
+        for name, copy_path in (result.get("pre_restore_copies") or {}).items():
+            print(f"Pre-restore {name} kept at: {copy_path}")
     return 0
 
 

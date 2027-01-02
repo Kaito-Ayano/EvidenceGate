@@ -246,6 +246,50 @@ class LedgerIntegrityTests(unittest.TestCase):
             human_decision.create_backup(dest, self.store, secret=SECRET)
         self.assertEqual(ctx.exception.code, "BACKUP_DIR_NOT_EMPTY")
 
+    def test_backup_restores_host_state_files_and_rejects_tampering(self) -> None:
+        self._record(self.candidate, "human_sign_off")
+        users = self.store.parent / "users.json"
+        audit = self.store.parent / "audit_events.jsonl"
+        users_text = '{"users":[{"username":"pilot.reviewer"}]}\n'
+        audit_text = '{"event":"login_succeeded","username":"pilot.reviewer"}\n'
+        users.write_text(users_text, encoding="utf-8")
+        audit.write_text(audit_text, encoding="utf-8")
+
+        backup_dir = Path(self.tmp.name) / "full_backup"
+        created = human_decision.create_backup(backup_dir, self.store, secret=SECRET)
+        manifest = created["manifest"]
+        self.assertEqual(manifest["backup_version"], "1.1")
+        self.assertEqual([row["name"] for row in manifest["auxiliary_files"]], ["users.json", "audit_events.jsonl"])
+
+        users.write_text("changed users", encoding="utf-8")
+        audit.write_text("changed audit", encoding="utf-8")
+        restored = human_decision.restore_backup(backup_dir, self.store, secret=SECRET)
+        self.assertEqual(restored["auxiliary_restored"], ["users.json", "audit_events.jsonl"])
+        self.assertEqual(users.read_text(encoding="utf-8"), users_text)
+        self.assertEqual(audit.read_text(encoding="utf-8"), audit_text)
+        self.assertIn("users.json", restored["pre_restore_copies"])
+        self.assertTrue(Path(restored["pre_restore_copies"]["users.json"]).exists())
+
+        bad_backup = Path(self.tmp.name) / "bad_full_backup"
+        shutil.copytree(backup_dir, bad_backup)
+        (bad_backup / "users.json").write_text("tampered", encoding="utf-8")
+        with self.assertRaises(human_decision.DecisionError) as ctx:
+            human_decision.restore_backup(bad_backup, self.store, secret=SECRET)
+        self.assertEqual(ctx.exception.code, "BACKUP_CHECKSUM_MISMATCH")
+
+    def test_legacy_ledger_only_manifest_restores(self) -> None:
+        self._record(self.candidate, "human_sign_off")
+        backup_dir = Path(self.tmp.name) / "legacy_backup"
+        human_decision.create_backup(backup_dir, self.store, secret=SECRET)
+        manifest_path = backup_dir / "manifest.json"
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        manifest["backup_version"] = "1.0"
+        manifest.pop("auxiliary_files", None)
+        manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
+        restored = human_decision.restore_backup(backup_dir, self.store, secret=SECRET)
+        self.assertEqual(restored["records"], 1)
+        self.assertEqual(restored["auxiliary_restored"], [])
+
 
 class ConsoleProductionTests(unittest.TestCase):
     def setUp(self) -> None:
